@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Obligations\ObligationStatus;
+use App\Domain\Revenue\RevenueLimit;
 use App\Models\Business;
 use App\Models\Payment;
 use App\Models\User;
@@ -46,12 +47,25 @@ class DashboardController extends Controller
                 || $p->status === ObligationStatus::Overdue;
         }));
 
+        $revenueTotal = (int) $business->revenues()->whereYear('received_on', $year)->sum('amount_cents');
+        $revenueSummary = null;
+        if ($revenueTotal > 0) {
+            $openedAt = CarbonImmutable::parse($business->opened_at->toDateString(), 'America/Sao_Paulo');
+            $limit = RevenueLimit::limitCents($openedAt->toDateTimeImmutable(), $year);
+            $revenueSummary = [
+                'total' => $revenueTotal,
+                'limit' => $limit,
+                'band' => RevenueLimit::band($revenueTotal, $limit),
+            ];
+        }
+
         return view('year', [
             'business' => $business,
             'year' => $year,
             'byMonth' => $byMonth,
             'upcoming' => $upcoming,
             'now' => $now,
+            'revenueSummary' => $revenueSummary,
         ]);
     }
 

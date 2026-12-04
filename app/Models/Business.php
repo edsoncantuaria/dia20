@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $activity
  * @property-read User $user
  * @property-read Collection<int, Payment> $payments
+ * @property-read Collection<int, Revenue> $revenues
  * @property-read ReminderPreference|null $reminderPreference
  */
 #[Fillable(['user_id', 'name', 'cnpj', 'opened_at', 'activity'])]
@@ -61,6 +62,12 @@ class Business extends Model
     public function reminderLogs(): HasMany
     {
         return $this->hasMany(ReminderLog::class);
+    }
+
+    /** @return HasMany<Revenue, $this> */
+    public function revenues(): HasMany
+    {
+        return $this->hasMany(Revenue::class);
     }
 
     /**

@@ -62,6 +62,10 @@
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M14 14h2v4h-2z" fill="currentColor" stroke="none" opacity=".25"/><rect x="14" y="14" width="3" height="3" rx="0.5"/></svg>
                         <span class="nav-label">Ano</span>
                     </a>
+                    <a class="nav-link" href="{{ route('revenues.index', ['business' => $business, 'year' => $currentYear]) }}" @if(request()->routeIs('revenues.*')) aria-current="page" @endif>
+                        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span class="nav-label">Faturamento</span>
+                    </a>
                     <a class="nav-link" href="{{ route('preferences.edit', $business) }}" @if(request()->routeIs('preferences.*')) aria-current="page" @endif>
                         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                         <span class="nav-label">Lembretes</span>
@@ -143,6 +147,10 @@
                 <a class="mobile-nav-link" href="{{ route('year.show', ['year' => $currentYear]) }}" @if(request()->routeIs('year.show') || request()->routeIs('month.show') || request()->routeIs('dashboard')) aria-current="page" @endif>
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     <span>Ano</span>
+                </a>
+                <a class="mobile-nav-link" href="{{ route('revenues.index', ['business' => $business, 'year' => $currentYear]) }}" @if(request()->routeIs('revenues.*')) aria-current="page" @endif>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    <span>Faturamento</span>
                 </a>
                 <a class="mobile-nav-link" href="{{ route('preferences.edit', $business) }}" @if(request()->routeIs('preferences.*')) aria-current="page" @endif>
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>

@@ -34,3 +34,18 @@ Issue de origem: edsoncantuaria/edsoncantuaria#54. Stack: Laravel 13, PHP 8.5, S
 - README.md PT-BR (instalação, demo via seed com credencial só aqui, testes, aviso, data da consulta das fontes), SOURCES.md com links oficiais (Portal do Simples Nacional/PGMEI, gov.br) e data 2026-12-04, CHANGELOG.md, LICENSE MIT, docs/revisao.md com nota honesta.
 - Dockerfile enxuto (php-fpm/frankenphp + sqlite) sem rodar build pesado aqui.
 - Sem emojis na UI, sem "slop" (constelação de bolinhas, preloader falso, glow neon, marquee, heatmap falso, grid genérico de cards).
+
+## Módulo de faturamento (v0.2.0)
+
+- O usuário registra receitas brutas (data de recebimento, valor, atividade comércio/indústria ou serviços, com/sem nota, número da nota, documento do cliente opcional, observação).
+- O app calcula o total acumulado no ano e compara com o limite anual do MEI: R$ 81.000,00. No ano de abertura, o limite é proporcional: R$ 6.750,00 x meses de atividade até dezembro, contando o mês de abertura.
+- Faixas: dentro do limite (< 80%), atenção (80% a 100%), excesso dentro da tolerância (> 100% até 120%) e acima da tolerância (> 120%).
+- O app não calcula imposto sobre o excesso nem orienta decisão contábil. Em excesso, orienta conferir no Portal do Simples Nacional e com o contador.
+- Exibe resumo para DASN-SIMEI (total do ano, comércio/indústria e serviços) e relatório mensal das receitas brutas.
+- Exporta CSV do ano (UTF-8 com BOM, ;, valores em reais com vírgula).
+- Não emite nota fiscal; oferece link externo para o Emissor Nacional de NFS-e (gov.br).
+
+## Consulta de CNPJ (v0.2.0)
+
+- No onboarding, o CNPJ pode ser consultado na BrasilAPI (dados públicos). A consulta preenche o nome do negócio quando vazio e mostra razão social/situação/cidade-UF.
+- A consulta é autenticada, limitada por usuário (20/min) e usa cache. Falha da API não bloqueia o cadastro manual.

@@ -1,4 +1,4 @@
-const CACHE = 'dia20-v1';
+const CACHE = 'dia20-v2';
 const SHELL = [
   '/offline.html',
   '/favicon.svg',

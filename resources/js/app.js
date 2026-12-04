@@ -122,6 +122,27 @@ Alpine.data('payDialog', () => ({
     }
 }));
 
+Alpine.data('revenueForm', (initialAmount = '') => ({
+    amountDisplay: '',
+    amountCents: '',
+    init() {
+        if (initialAmount) {
+            this.amountDisplay = this.formatBrl(initialAmount);
+        }
+    },
+    formatBrl(value) {
+        const digits = String(value || '').replace(/\D/g, '');
+        if (!digits) { this.amountCents = ''; return ''; }
+        const cents = parseInt(digits, 10);
+        this.amountCents = String(cents);
+        const number = cents / 100;
+        return number.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    },
+    onAmountInput(event) {
+        this.amountDisplay = this.formatBrl(event.target.value);
+    }
+}));
+
 window.dia20Masks = {
     cnpj(value) {
         const d = String(value || '').replace(/\D/g, '').slice(0, 14);
@@ -138,6 +159,47 @@ window.dia20Masks = {
         return out;
     }
 };
+
+Alpine.data('cnpjLookup', (urlTemplate) => ({
+    value: '',
+    status: '',
+    loading: false,
+    init() {
+        const input = this.$refs.cnpj;
+        if (input) this.value = input.value || '';
+    },
+    digits() { return String(this.value || '').replace(/\D/g, ''); },
+    canLookup() { return this.digits().length === 14; },
+    mask() {
+        this.value = window.dia20Masks.cnpj(this.value);
+        this.status = '';
+    },
+    async lookup() {
+        if (!this.canLookup() || this.loading) return;
+        this.loading = true;
+        this.status = '';
+        try {
+            const url = urlTemplate.replace('__CNPJ__', this.digits());
+            const res = await fetch(url, { headers: { Accept: 'application/json' } });
+            const data = await res.json();
+            if (!res.ok) {
+                this.status = data.message || 'Não foi possível consultar o CNPJ.';
+                return;
+            }
+            const name = document.getElementById('name');
+            if (name && !name.value.trim()) {
+                name.value = data.nome_fantasia || data.razao_social || '';
+            }
+            const place = [data.municipio, data.uf].filter(Boolean).join('/');
+            const parts = [data.razao_social, data.situacao ? `situação ${String(data.situacao).toLowerCase()}` : null, place || null].filter(Boolean);
+            this.status = parts.join(' — ');
+        } catch {
+            this.status = 'Sem conexão. Preencha os dados manualmente.';
+        } finally {
+            this.loading = false;
+        }
+    },
+}));
 
 Alpine.start();
 

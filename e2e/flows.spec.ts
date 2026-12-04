@@ -11,7 +11,7 @@ test.use({ viewport: { width: 1280, height: 900 } });
 test('fluxo marcar como pago e desfazer', async ({ page }) => {
   await setTheme(page, 'light');
   await loginAsDemo(page);
-  await page.goto('/ano/2026/5');
+  await page.goto('/ano/2026/12');
   await page.waitForLoadState('networkidle');
 
   // Mark as paid (modal)

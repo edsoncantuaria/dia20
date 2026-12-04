@@ -7,10 +7,12 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\CnpjController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderPreferenceController;
+use App\Http\Controllers\RevenueController;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +62,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/onboarding', [BusinessController::class, 'create'])->name('onboarding');
     Route::post('/onboarding', [BusinessController::class, 'store'])->name('onboarding.store');
 
+    Route::get('/consulta/cnpj/{cnpj}', [CnpjController::class, 'show'])->middleware('throttle:cnpj')->name('cnpj.show');
+
     Route::get('/painel', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/ano/{year}', [DashboardController::class, 'year'])
@@ -82,6 +86,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/negocio/{business}/ano/{year}/exportar.csv', [ExportController::class, 'csv'])
         ->whereNumber('year')
         ->name('export.csv');
+
+    Route::get('/negocio/{business}/faturamento/{year}', [RevenueController::class, 'index'])
+        ->whereNumber('year')
+        ->name('revenues.index');
+    Route::post('/negocio/{business}/faturamento', [RevenueController::class, 'store'])
+        ->name('revenues.store');
+    Route::delete('/negocio/{business}/faturamento/{revenue}', [RevenueController::class, 'destroy'])
+        ->name('revenues.destroy');
+    Route::get('/negocio/{business}/faturamento/{year}/exportar.csv', [RevenueController::class, 'csv'])
+        ->whereNumber('year')
+        ->name('revenues.csv');
 
     Route::get('/conta', [AccountController::class, 'show'])->name('account.show');
     Route::put('/conta/senha', [AccountController::class, 'updatePassword'])->name('account.password');

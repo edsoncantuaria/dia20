@@ -9,6 +9,8 @@ O DAS-MEI vence todo dia 20, referente à competência do mês anterior. A DASN-
 - Mostra os prazos do DAS-MEI e da DASN-SIMEI do MEI cadastrado, mês a mês.
 - Destaca o dia 20 e indica quando a data cai em dia sem expediente, mostrando também o dia útil seguinte.
 - Permite marcar pagamento (data e valor opcional) e desfazer o registro.
+- Registra a receita bruta mensal para acompanhar o limite anual do MEI.
+- Consulta o CNPJ no cadastro para preencher os dados básicos do negócio (BrasilAPI, dados públicos).
 - Envia lembretes por e-mail (7 dias antes, 3 dias antes e/ou no dia).
 - Exporta o ano em calendário (.ics) e planilha (CSV).
 - Imprime uma folha de prazos do ano.
@@ -19,6 +21,8 @@ O DAS-MEI vence todo dia 20, referente à competência do mês anterior. A DASN-
 - Não calcula imposto.
 - Não paga o DAS.
 - Não integra com PGMEI ou Receita Federal.
+- Não emite nota fiscal.
+- Não calcula imposto sobre excesso de faturamento nem orienta decisão contábil.
 - Não substitui o PGMEI nem um contador.
 
 Quando o dia 20 cai em fim de semana ou feriado nacional, as fontes oficiais divergem sobre antecipar ou prorrogar. O Dia 20 mostra a data nominal e o dia útil seguinte, com recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.
@@ -76,7 +80,21 @@ Testes de navegador (Playwright + axe, Chrome headless):
 npx playwright test
 ```
 
-Os testes de navegador sobem um servidor próprio na porta `18020`, executam `migrate:fresh --seed` e validam landing, login, registro, recuperação, ano, mês, modal, conta, fluxo de pagamento/desfazer e recuperação de senha por link lido do log.
+Os testes de navegador sobem um servidor próprio na porta `18020`, executam `migrate:fresh --seed` e validam landing, login, registro, recuperação, ano, mês, modal, conta, faturamento, fluxo de pagamento/desfazer, fluxo de receita e recuperação de senha por link lido do log.
+
+## Faturamento (receita bruta)
+
+O Dia 20 registra a receita bruta do MEI para acompanhamento do limite anual (R$ 81.000,00).
+
+- No ano de abertura, o limite é proporcional: R$ 6.750,00 por mês, contando o mês de abertura.
+- Faixas mostradas: dentro do limite, atenção (a partir de 80%), excesso dentro da tolerância de 20% (até R$ 97.200,00 no ano cheio) e acima da tolerância.
+- O app não calcula imposto sobre o excesso nem orienta decisão contábil. Em caso de excesso, confira no Portal do Simples Nacional e com seu contador.
+- A tela mostra o total para a DASN-SIMEI (comércio/indústria e serviços), o relatório mensal das receitas brutas e exportação CSV.
+- O Dia 20 não emite nota fiscal; a tela traz um link externo para o Emissor Nacional de NFS-e (gov.br).
+
+## Consulta de CNPJ
+
+No cadastro do MEI, o botão "Buscar CNPJ" consulta dados públicos na BrasilAPI (`DIA20_CNPJ_API_URL`) para preencher o nome do negócio. A consulta é autenticada, tem limite de 20 requisições por minuto por usuário e faz cache. Se a consulta falhar, o cadastro manual continua disponível.
 
 ## Lembretes por e-mail
 

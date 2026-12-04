@@ -36,6 +36,20 @@
     </div>
 </div>
 
+@if ($revenueSummary)
+    <div class="card card-pad no-print" style="margin-bottom:1.25rem;display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap;">
+        <div>
+            <p class="muted" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.25rem;">Faturamento de {{ $year }}</p>
+            <p style="font-size:0.9375rem;color:var(--color-ink-muted);">
+                Acumulado <span class="mono">R$ {{ number_format($revenueSummary['total'] / 100, 2, ',', '.') }}</span>
+                de <span class="mono">R$ {{ number_format($revenueSummary['limit'] / 100, 2, ',', '.') }}</span>.
+                <span class="muted">{{ $revenueSummary['band']->label() }}.</span>
+            </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{{ route('revenues.index', ['business' => $business, 'year' => $year]) }}">Ver faturamento</a>
+    </div>
+@endif
+
 <div class="year-layout">
     <section class="year-calendar" aria-labelledby="grade-titulo">
         <div class="section-head">

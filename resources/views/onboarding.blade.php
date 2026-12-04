@@ -23,11 +23,18 @@
                 @error('name') <p class="field-error">{{ $message }}</p> @enderror
             </div>
 
-            <div class="field">
+            <div class="field" x-data="cnpjLookup('{{ route('cnpj.show', ['cnpj' => '__CNPJ__']) }}')">
                 <label for="cnpj">CNPJ <span aria-hidden="true">*</span></label>
-                <input id="cnpj" name="cnpj" type="text" value="{{ old('cnpj') }}" required maxlength="18" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00"
-                    x-data x-on:input="$el.value = window.dia20Masks.cnpj($el.value)">
+                <div style="display:flex;gap:0.5rem;align-items:flex-start;">
+                    <input id="cnpj" name="cnpj" type="text" value="{{ old('cnpj') }}" required maxlength="18" inputmode="numeric" autocomplete="off" placeholder="00.000.000/0000-00"
+                        x-ref="cnpj" x-model="value" x-on:input="mask()" style="flex:1;min-width:0;">
+                    <button type="button" class="btn btn-secondary btn-sm" x-show="canLookup()" x-cloak x-on:click="lookup()" :disabled="loading" :aria-busy="loading ? 'true' : 'false'" style="white-space:nowrap;min-height:44px;">
+                        <span x-show="!loading">Buscar CNPJ</span>
+                        <span x-show="loading">Buscando...</span>
+                    </button>
+                </div>
                 <p class="field-hint">Somente números. A máscara é aplicada automaticamente.</p>
+                <p class="field-hint" x-show="status" x-text="status" aria-live="polite" style="margin-top:0.5rem;"></p>
                 @error('cnpj') <p class="field-error">{{ $message }}</p> @enderror
             </div>
 

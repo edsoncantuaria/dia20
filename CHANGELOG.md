@@ -18,6 +18,15 @@
 - Fontes self-hosted (Newsreader, Inter, JetBrains Mono).
 - Testes de navegador com Playwright + axe.
 
+### Faturamento e CNPJ
+
+- Módulo de faturamento (receita bruta): registro por data/valor/atividade/nota, totais mensais no formato do Relatório Mensal das Receitas Brutas e exportação CSV.
+- Acompanhamento do limite anual do MEI (R$ 81.000,00), limite proporcional no ano de abertura (R$ 6.750,00 por mês) e faixas de atenção/excesso com mensagem honesta (sem cálculo de imposto do excesso).
+- Resumo para DASN-SIMEI com separação comércio/indústria e serviços.
+- Consulta de CNPJ no onboarding (BrasilAPI), com cache, throttling e fallback para preenchimento manual.
+- Link externo para o Emissor Nacional de NFS-e (o Dia 20 não emite nota).
+- Navegação com item "Faturamento" e resumo discreto na tela do ano quando houver lançamentos.
+
 ## 0.1.0 - 2026-12-04
 
 - Fase A: domínio de obrigações (DAS/DASN), autenticação própria, cadastro de MEI, painel ano/mês, marcação de pagamento, preferências de lembrete, exportações ICS/CSV/JSON, comando de lembretes, testes e qualidade.
