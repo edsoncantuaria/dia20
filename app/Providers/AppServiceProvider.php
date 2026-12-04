@@ -16,18 +16,20 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        RateLimiter::for('login', function (Request $request) {
+        $perMinute = (int) config('dia20.rate_limit_per_minute');
+
+        RateLimiter::for('login', function (Request $request) use ($perMinute) {
             $email = (string) $request->input('email', '');
 
-            return Limit::perMinute(5)->by(strtolower($email).'|'.$request->ip());
+            return Limit::perMinute($perMinute)->by(strtolower($email).'|'.$request->ip());
         });
 
-        RateLimiter::for('register', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+        RateLimiter::for('register', function (Request $request) use ($perMinute) {
+            return Limit::perMinute($perMinute)->by($request->ip());
         });
 
-        RateLimiter::for('password-reset', function (Request $request) {
-            return Limit::perMinute(5)->by($request->ip());
+        RateLimiter::for('password-reset', function (Request $request) use ($perMinute) {
+            return Limit::perMinute($perMinute)->by($request->ip());
         });
     }
 }

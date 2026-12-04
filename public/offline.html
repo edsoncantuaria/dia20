@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18181B">
+  <title>Sem conexão — Dia 20</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: #F7F5F0; color: #18181B; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    @media (prefers-color-scheme: dark) { body { background: #1B1C19; color: #F2F1EC; } .card { background: #242522; border-color: #3A3B37; } .muted { color: #A8B3C2; } .btn { background: #F2F1EC; color: #1B1C19; border-color: #F2F1EC; } .mark { border-color: #F2F1EC; } }
+    .card { max-width: 520px; width: 100%; background: #fff; border: 1px solid #E4E2DD; border-radius: 8px; padding: 32px; }
+    .kicker { font-family: ui-monospace, 'SFMono-Regular', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; margin: 0 0 16px; }
+    .mark { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border: 1px solid #18181B; border-radius: 6px; font-family: ui-monospace, 'SFMono-Regular', monospace; font-size: 28px; font-weight: 500; margin-bottom: 24px; }
+    h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 32px; line-height: 1.2; font-weight: 500; margin: 0 0 12px; }
+    p { margin: 0; line-height: 1.7; font-size: 16px; }
+    .muted { color: #52525B; margin-top: 8px; }
+    .btn { display: inline-block; margin-top: 24px; padding: 12px 16px; background: #18181B; color: #F7F5F0; border: 1px solid #18181B; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="kicker">Dia 20</p>
+    <div class="mark" aria-hidden="true">20</div>
+    <h1>Sem conexão</h1>
+    <p>Não foi possível carregar esta página agora.</p>
+    <p class="muted">Quando a conexão voltar, tente de novo. Seus dados já salvos continuam seguros.</p>
+    <a class="btn" href="/painel">Tentar de novo</a>
+  </main>
+</body>
+</html>

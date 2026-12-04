@@ -4,12 +4,17 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = Str::random(24);
+        $request->attributes->set('csp_nonce', $nonce);
+        app()->instance('csp_nonce', $nonce);
+
         /** @var Response $response */
         $response = $next($request);
 
@@ -17,7 +22,23 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+
+        $scriptSrc = "script-src 'self' 'nonce-{$nonce}' 'unsafe-eval'";
+        $styleSrc = "style-src 'self' 'unsafe-inline'";
+
+        $response->headers->set('Content-Security-Policy', implode('; ', [
+            "default-src 'self'",
+            "img-src 'self' data:",
+            $styleSrc,
+            $scriptSrc,
+            "font-src 'self' data:",
+            "connect-src 'self'",
+            "worker-src 'self'",
+            "manifest-src 'self'",
+            "frame-ancestors 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+        ]));
 
         return $response;
     }

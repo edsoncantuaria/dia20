@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Obligations\Calendar;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -10,9 +11,30 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderPreferenceController;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', function () {
+    $year = (int) now('America/Sao_Paulo')->format('Y');
+    $demoOpenedAt = CarbonImmutable::create(2024, 3, 10, 0, 0, 0, 'America/Sao_Paulo');
+    $obligations = Calendar::forYear($year, $demoOpenedAt);
+    $byMonth = [];
+    foreach ($obligations as $obligation) {
+        $month = (int) $obligation->nominalDueDate->format('n');
+        $byMonth[$month][] = $obligation;
+    }
+    $demoStatuses = [
+        1 => 'paid', 2 => 'paid', 3 => 'paid', 4 => 'overdue', 5 => 'due_soon',
+        6 => 'open', 7 => 'open', 8 => 'open', 9 => 'open', 10 => 'open', 11 => 'open', 12 => 'open',
+    ];
+
+    return view('welcome', [
+        'demoYear' => $year,
+        'demoByMonth' => $byMonth,
+        'demoStatuses' => $demoStatuses,
+        'demoBusinessName' => 'Ateliê Aurora (exemplo)',
+    ]);
+})->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/registro', [RegisteredUserController::class, 'create'])->name('register');
