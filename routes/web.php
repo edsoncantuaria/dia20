@@ -1,7 +1,68 @@
 <?php
 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReminderPreferenceController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::view('/', 'welcome')->name('home');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/registro', [RegisteredUserController::class, 'create'])->name('register');
+    Route::post('/registro', [RegisteredUserController::class, 'store'])->middleware('throttle:register');
+
+    Route::get('/entrar', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/entrar', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:login');
+
+    Route::get('/esqueci-senha', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/esqueci-senha', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:password-reset')
+        ->name('password.email');
+
+    Route::get('/redefinir-senha/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/redefinir-senha', [NewPasswordController::class, 'store'])
+        ->middleware('throttle:password-reset')
+        ->name('password.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/sair', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+
+    Route::get('/onboarding', [BusinessController::class, 'create'])->name('onboarding');
+    Route::post('/onboarding', [BusinessController::class, 'store'])->name('onboarding.store');
+
+    Route::get('/painel', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/ano/{year}', [DashboardController::class, 'year'])
+        ->whereNumber('year')
+        ->name('year.show');
+    Route::get('/ano/{year}/{month}', [DashboardController::class, 'month'])
+        ->whereNumber('year')
+        ->whereNumber('month')
+        ->name('month.show');
+
+    Route::post('/negocio/{business}/pagamentos', [PaymentController::class, 'store'])->name('payments.store');
+    Route::delete('/negocio/{business}/pagamentos/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
+
+    Route::get('/negocio/{business}/preferencias', [ReminderPreferenceController::class, 'edit'])->name('preferences.edit');
+    Route::put('/negocio/{business}/preferencias', [ReminderPreferenceController::class, 'update'])->name('preferences.update');
+
+    Route::get('/negocio/{business}/ano/{year}/exportar.ics', [ExportController::class, 'ics'])
+        ->whereNumber('year')
+        ->name('export.ics');
+    Route::get('/negocio/{business}/ano/{year}/exportar.csv', [ExportController::class, 'csv'])
+        ->whereNumber('year')
+        ->name('export.csv');
+
+    Route::get('/conta', [AccountController::class, 'show'])->name('account.show');
+    Route::put('/conta/senha', [AccountController::class, 'updatePassword'])->name('account.password');
+    Route::delete('/conta', [AccountController::class, 'destroy'])->name('account.destroy');
+    Route::get('/conta/exportar', [AccountController::class, 'export'])->name('account.export');
 });
