@@ -42,6 +42,22 @@ php artisan serve
 
 Open `http://localhost:8000`. Demo credentials (local seed only): `demo@dia20.example` / `senha-demo-1234`.
 
+Expected output of `composer check`:
+
+```text
+{"tool":"pint","result":"passed"}
+{"tool":"phpstan","result":"passed","errors":0}
+{"tool":"phpunit","result":"passed","tests":143,"passed":143,"assertions":406,...}
+```
+
+## What it validates
+
+- **Revenue rules**: entries, categories, monthly and yearly totals and the day-20 calendar logic, with feature and domain tests.
+- **Brazilian documents**: CNPJ validation and lookup handling (`tests/Feature/CnpjLookupTest.php`).
+- **Reminders and exports**: the reminder command and CSV/ICS exports are covered by feature tests.
+- **Security**: response headers, auth flows and error pages.
+- **Interface and landing**: Playwright with axe, computed contrast, reveal-on-scroll and calendar signature with reduced-motion support (`e2e/landing.spec.ts`).
+
 ## How to test
 
 ```bash
