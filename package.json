@@ -4,7 +4,15 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "lint": "echo 'Lint PHP: composer lint' && composer lint",
+        "format": "composer format",
+        "format:check": "composer format:check",
+        "typecheck": "composer typecheck",
+        "test": "composer test",
+        "test:e2e": "npx playwright test",
+        "screenshots": "node scripts/capture.mjs",
+        "check": "composer check && npm run build"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
