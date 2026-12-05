@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Padronização de vitrine (2026-12-05)
+
+- README.md (EN) + README.pt-BR.md completo (anatomia do padrão, switcher, quickstart com saída real, tabela "O que valida" mapeada para testes, capturas).
+- Landing de venda reescrita com animação-assinatura (carimbos do calendário ao rolar + barra de limite), contadores reais, FAQ, planos/contratação honesta e CTAs (demo + edsondev.com.br).
+- SEO/acessibilidade: canonical/og:url, robots.txt, sitemap.xml, contraste validado por axe e por cálculo de estilo no e2e.
+- Script determinístico `scripts/capture.mjs` (Playwright + sharp + ffmpeg) para screenshots, hero, og e GIF.
+- Governança: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, CI, templates de issue/PR, docs/decisions.md, docs/SOURCES.md, docs/privacy.md.
+- Scripts de gate: `composer check` (pint + phpstan + test) e `npm run check/build/test:e2e/screenshots`.
+
 ## 0.2.0 - 2026-12-04
 
 ### Interface (Fase B)

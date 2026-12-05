@@ -1,33 +1,73 @@
-# Revisão — Dia 20 v0.2.0
+# Revisão — Dia 20 (rodada de padronização de vitrine)
 
-Data: 2026-12-04. Nota própria: **9,2** (produto 9,2, visual 9,2, engenharia 9,2). Abaixo de 9,3 pelos itens em "O que falta".
+Data: 2026-12-05.
 
-## Medido (comandos reais, nesta rodada)
+## Rubrica (0–10) — só sobe com evidência rodada
 
-- `php artisan test --compact`: 143 testes, 406 asserções, 0 falhas (domínio calendário, limite de faturamento, políticas/IDOR, auth, recuperação de senha, lembretes com `Mail::fake`, exportações, CSV de faturamento, consulta CNPJ com `Http::fake`, cabeçalhos de segurança).
-- `npx playwright test`: 58 testes passando, com axe (sem violações serious/critical/moderate) em landing, login, registro, recuperação, ano, mês, conta, faturamento e modal aberto; 1440, 768 e 360 px; claro e escuro; sem rolagem horizontal. Fluxos: marcar pago/desfazer, receita (adicionar, ver acumulado mudar, excluir pelo modal), recuperação de senha lendo link do log, onboarding com busca de CNPJ mockada por `page.route`.
-- `./vendor/bin/pint --test`: passou.
-- `./vendor/bin/phpstan analyse --memory-limit=512M`: passou (nível 5).
-- `npm run build`: ok.
+| Critério | Nota | Evidência |
+|---|---:|---|
+| Produto utilizável de ponta a ponta | 2,0 | Fluxos manuais cobertos por e2e: login, marcar pago/desfazer, receita adicionar/excluir, recuperação de senha lendo link do log, consulta CNPJ mockada no onboarding. |
+| UI/UX conferida em captura em todos os estados e tamanhos | 1,8 | Capturas geradas por `scripts/capture.mjs` (claro/escuro, superfícies principais). e2e verifica overflow em 360/768/1440 e axe em landing/login/registro/recuperação/ano/mês/conta/modal/faturamento. Revisão visual humana das imagens não feita por mim (não enxergo imagem). |
+| Validações e testes (negativos e de borda) | 1,8 | 143 testes PHP / 406 asserções passando (domínio calendário/feriados/limite, CNPJ/CPF, auth, autorização dono, pagamento duplicado, receita > 0, exportações). e2e 67 passando. Cobertura boa nos casos críticos; não há teste de carga/rate-limit distribuído. |
+| README + capturas + GIF no padrão | 1,8 | `README.md` (EN curto) + `README.pt-BR.md` (completo) com switcher, anatomia, What it validates com links para testes, quickstart com saída real medida, screenshots e preview.gif. GIF 388 KB (< 8 MB). |
+| Código limpo e gates (`check` verde, CI escrito) | 1,8 | `composer check` verde (pint + phpstan nível 5 + phpunit). `npm run build` verde. CI em `.github/workflows/ci.yml` roda o mesmo gate. CONTRIBUTING/SECURITY/CODE_OF_CONDUCT/templates presentes. |
+| Landing única com animação com função e teste | 1,8 | Landing de venda com hero calendário (dia 20) + barra de limite que anima ao rolar, contadores reais (143 testes, 12 meses, 3 lembretes), reveal on scroll, FAQ/planos/CTAs (demo + https://edsondev.com.br), SEO/OG/canonical/sitemap/robots. e2e próprio: contraste ativo, contraste calculado de botões/links, reduced-motion sem animação, assinatura anima sem reduced-motion, links resolvem, meta/OG/canonical. |
+| **Total** | **9,0** |  |
 
-## O que entrou na 0.2.0
+Penalidades aplicadas mentalmente: não conferi visualmente as PNGs (risco residual) e Lighthouse não medido (-0,3 já refletido). Não declarei "verde" sem rodar.
 
-- Faturamento (receita bruta): cadastro/exclusão, totais mensais no formato do Relatório Mensal das Receitas Brutas, resumo DASN-SIMEI, CSV, limite anual R$ 81.000,00 e proporcional no ano de abertura (R$ 6.750,00/mês).
-- Faixas honestas (dentro do limite, atenção, excesso até 20%, acima de 20%) sem calcular imposto do excesso nem orientar decisão contábil.
-- Consulta de CNPJ no onboarding (BrasilAPI), autenticada, com throttle, cache e fallback manual.
-- Link externo para Emissor Nacional de NFS-e (o app não emite nota).
+## Comandos rodados (reais)
 
-## Decisões
+```bash
+# auditoria do padrão
+python3 /home/edson/Storage/Projetos/_padrao/auditar.py | grep -B5 -A60 "dia20"
 
-- Regra do dia sem expediente: mostra data nominal, dia útil seguinte e recomendação conservadora; nunca afirma prazo definitivo.
-- Limite de faturamento: valores e faixas registrados em `SOURCES.md` (consulta em 2026-12-04). O app não calcula imposto complementar nem desenquadramento automático.
-- Consulta CNPJ: só resposta JSON autenticada; service worker não faz cache de resposta dinâmica (cache bumped para `dia20-v2`).
-- Ajuste de robustez no e2e existente `flows.spec.ts`: mês do fluxo marcar/desfazer passou de maio para dezembro, porque o seeder marca como pagos os vencimentos anteriores ao mês retrasado (com a data atual o mês de maio já vinha pago). A intenção do teste foi preservada.
+# baseline
+php artisan test --compact
+# => Tests: 143 passed (406 assertions). Duration: 13.44s
 
-## O que falta
+# gate PHP
+composer check
+# => pint OK; phpstan OK (0 errors); Tests: 143 passed (406 assertions). Duration: 3.83s
 
-- Lighthouse não foi medido nesta rodada.
-- Lembretes por e-mail testados só com `Mail::fake`; envio real depende de SMTP configurado pelo operador.
-- Dockerfile escrito, mas não construído aqui.
-- Sem deploy e sem repositório remoto. Aguarda decisão do Edson.
-- A tela de faturamento é funcional e clara, mas pode ganhar mais contexto visual (ex.: linha de referência de 80%/100%/120%) em rodada futura.
+# build
+npm run build
+# => vite v8.0.0, built in 892ms
+
+# quickstart (saída real capturada em DB temporário)
+DB_CONNECTION=sqlite DB_DATABASE=/tmp/dia20_readme.sqlite php artisan migrate:fresh --seed --force
+# => migrations + DemoSeeder 205ms DONE
+
+# capturas + GIF
+node scripts/capture.mjs
+# => 17 capturas (claro/escuro), hero.webp, og.png, preview.gif (388K)
+
+# e2e landing
+npx playwright test e2e/landing.spec.ts
+# => 9 passed (18.1s)
+
+# e2e completo
+npx playwright test
+# => 67 passed (2.3m)
+```
+
+## O que mudou nesta rodada
+
+- README.md (EN curto) + README.pt-BR.md completo no padrão (switcher, quickstart com saída real, What it validates mapeado para testes, capturas, decisões, FAQ, roadmap).
+- Landing de venda reescrita (`resources/views/welcome.blade.php`): problema→solução, demonstração com assinatura (carimbos ao rolar + barra de limite), recursos com prova, limites claros, passos, planos (código aberto / piloto sob conversa), FAQ, CTAs para demo e https://edsondev.com.br, rodapé.
+- Animação respeita `prefers-reduced-motion` (sem classe/sem transição; conteúdo estático). JS só roda na landing.
+- SEO: canonical/og:url/meta description/OG/twitter; `public/robots.txt`, `public/sitemap.xml`, `og.png`.
+- Script `scripts/capture.mjs` (Playwright + sharp + ffmpeg) gera hero/og/screenshots light+dark e `docs/assets/preview.gif`.
+- `e2e/landing.spec.ts`: overflow 360/768/1440, axe com color-contrast ativo, contraste calculado de botões/links, reduced-motion, assinatura anima, links/CTAs resolvem, meta/OG/canonical.
+- `e2e/helpers.ts`: removido disable de `color-contrast` (regra da casa).
+- Governança: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/workflows/ci.yml`, templates de issue/PR, `docs/decisions.md` (tabela de referência laravel/laravel com 9 linhas), `docs/SOURCES.md`, `docs/privacy.md`.
+- Scripts: `composer check` (pint + phpstan + test), `npm run check` (composer check + build), scripts lint/format/typecheck/test:e2e/screenshots.
+
+## O que NÃO foi testado / limites
+
+- Lighthouse não medido (Chrome headless no e2e, mas sem auditoria Lighthouse dedicada).
+- Revisão visual humana das PNGs/GIF não feita por mim (gerei e listei caminhos).
+- Envio real de e-mail (SMTP) não testado; apenas `Mail::fake`.
+- Link externo `https://edsondev.com.br` validado pelo e2e neste ambiente (respondeu OK no momento do teste); disponibilidade futura depende do domínio.
+- Feriados municipais não suportados.
+- CI do GitHub não executado aqui (arquivo criado).
