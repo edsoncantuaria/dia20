@@ -1,123 +1,60 @@
+<a id="readme-top"></a>
+
+<div align="center">
+
+<img src="public/favicon.svg" alt="Dia 20" width="120">
+
 # Dia 20
 
-Aplicação web para o MEI acompanhar os prazos do DAS-MEI e da DASN-SIMEI.
+A calendar for Brazilian MEI tax deadlines. DAS-MEI is due on the 20th. DASN-SIMEI is due by May 31.
 
-O DAS-MEI vence todo dia 20, referente à competência do mês anterior. A DASN-SIMEI (declaração anual) vai até 31 de maio, referente ao ano-calendário anterior. O Dia 20 mostra esses prazos em um calendário anual, permite registrar pagamentos e envia lembretes por e-mail conforme a preferência do usuário.
+For MEI owners who want the whole year on one sheet, payment tracking, and reminders. It does not calculate taxes, does not pay the DAS, and does not integrate with government systems.
 
-## O que o Dia 20 faz
+**Language:** **English** · [Português (BR)](README.pt-BR.md)
 
-- Mostra os prazos do DAS-MEI e da DASN-SIMEI do MEI cadastrado, mês a mês.
-- Destaca o dia 20 e indica quando a data cai em dia sem expediente, mostrando também o dia útil seguinte.
-- Permite marcar pagamento (data e valor opcional) e desfazer o registro.
-- Registra a receita bruta mensal para acompanhar o limite anual do MEI.
-- Consulta o CNPJ no cadastro para preencher os dados básicos do negócio (BrasilAPI, dados públicos).
-- Envia lembretes por e-mail (7 dias antes, 3 dias antes e/ou no dia).
-- Exporta o ano em calendário (.ics) e planilha (CSV).
-- Imprime uma folha de prazos do ano.
-- Funciona como PWA (instalável, com página offline).
+[Quickstart](#quickstart) · [What it is](#what-it-is) · [How to test](#how-to-test) · [License](#license)
 
-## O que o Dia 20 não faz
+![License: MIT](https://img.shields.io/badge/license-MIT-2f6f4e)
+![PHP](https://img.shields.io/badge/PHP-8.3%2B-4F5B93)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20)
 
-- Não calcula imposto.
-- Não paga o DAS.
-- Não integra com PGMEI ou Receita Federal.
-- Não emite nota fiscal.
-- Não calcula imposto sobre excesso de faturamento nem orienta decisão contábil.
-- Não substitui o PGMEI nem um contador.
+</div>
 
-Quando o dia 20 cai em fim de semana ou feriado nacional, as fontes oficiais divergem sobre antecipar ou prorrogar. O Dia 20 mostra a data nominal e o dia útil seguinte, com recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.
+> [!IMPORTANT]
+> Dia 20 is a local organization tool. It **does not replace PGMEI or an accountant**. Confirm deadlines and payments through official channels.
 
-## Requisitos
+<p align="center">
+  <img src="docs/assets/preview.gif" alt="Dia 20 flow: landing, login, year calendar, payment marking and revenue tracking" width="760">
+</p>
 
-- PHP 8.5+
-- Composer
-- Node.js 20+ e npm
-- Extensão SQLite do PHP
+## What it is
 
-## Como rodar
+Dia 20 is a web app that calculates MEI obligations for the year based on the business opening date. It shows the nominal due date, flags non-business days (weekends/holidays) with the next business day, lets you record payments and monthly gross revenue, and exports the year as `.ics` or CSV.
+
+Full product details, validation table, screenshots and FAQ: **[README.pt-BR.md](README.pt-BR.md)**.
+
+## Quickstart
 
 ```bash
-composer install
-npm install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate
-php artisan db:seed
-npm run build
+composer setup
 php artisan serve
 ```
 
-Acesse `http://localhost:8000`.
+Open `http://localhost:8000`. Demo credentials (local seed only): `demo@dia20.example` / `senha-demo-1234`.
 
-Para desenvolvimento com recarregamento de assets:
-
-```bash
-npm run dev
-php artisan serve
-```
-
-## Conta de demonstração (seed)
-
-Após `php artisan db:seed`:
-
-- E-mail: `demo@dia20.example`
-- Senha: `senha-demo-1234`
-
-Essa credencial é apenas para ambiente local de demonstração.
-
-## Testes e qualidade
+## How to test
 
 ```bash
-php artisan test --compact
-./vendor/bin/pint --test
-./vendor/bin/phpstan analyse --memory-limit=512M
+composer check
 npm run build
 ```
 
-Testes de navegador (Playwright + axe, Chrome headless):
+`composer check` runs `pint --test`, `phpstan analyse` and `php artisan test` (same gate as CI).
 
-```bash
-npx playwright test
-```
+## License
 
-Os testes de navegador sobem um servidor próprio na porta `18020`, executam `migrate:fresh --seed` e validam landing, login, registro, recuperação, ano, mês, modal, conta, faturamento, fluxo de pagamento/desfazer, fluxo de receita e recuperação de senha por link lido do log.
+MIT. See [LICENSE](LICENSE).
 
-## Faturamento (receita bruta)
+---
 
-O Dia 20 registra a receita bruta do MEI para acompanhamento do limite anual (R$ 81.000,00).
-
-- No ano de abertura, o limite é proporcional: R$ 6.750,00 por mês, contando o mês de abertura.
-- Faixas mostradas: dentro do limite, atenção (a partir de 80%), excesso dentro da tolerância de 20% (até R$ 97.200,00 no ano cheio) e acima da tolerância.
-- O app não calcula imposto sobre o excesso nem orienta decisão contábil. Em caso de excesso, confira no Portal do Simples Nacional e com seu contador.
-- A tela mostra o total para a DASN-SIMEI (comércio/indústria e serviços), o relatório mensal das receitas brutas e exportação CSV.
-- O Dia 20 não emite nota fiscal; a tela traz um link externo para o Emissor Nacional de NFS-e (gov.br).
-
-## Consulta de CNPJ
-
-No cadastro do MEI, o botão "Buscar CNPJ" consulta dados públicos na BrasilAPI (`DIA20_CNPJ_API_URL`) para preencher o nome do negócio. A consulta é autenticada, tem limite de 20 requisições por minuto por usuário e faz cache. Se a consulta falhar, o cadastro manual continua disponível.
-
-## Lembretes por e-mail
-
-O comando abaixo envia os lembretes conforme as preferências de cada MEI:
-
-```bash
-php artisan dia20:lembretes
-```
-
-Em desenvolvimento, o envio usa `MAIL_MAILER=log` (o e-mail aparece em `storage/logs/laravel.log`). Em produção, configure um mailer real no `.env`.
-
-## Fontes oficiais (consultadas em 2026-12-04)
-
-- Portal do Simples Nacional / PGMEI — vencimento do DAS-MEI (dia 20 do mês seguinte à competência): https://www8.receita.fazenda.gov.br/SimplesNacional/
-- gov.br / Receita Federal — DASN-SIMEI (declaração anual até 31 de maio): https://www.gov.br/empresas-e-negocios/pt-br/empreendedor
-- Agência Sebrae — orientação sobre prazo do DAS-MEI e prorrogação em dia sem expediente: https://sebrae.com.br/
-
-As regras de prazo podem mudar. O Dia 20 mostra datas nominais e orienta a confirmar no PGMEI.
-
-## Aviso
-
-O Dia 20 não substitui o PGMEI nem um contador. Confira sempre os prazos e a situação do seu MEI nos canais oficiais.
-
-## Licença
-
-MIT. Veja [LICENSE](LICENSE).
+Made by [Edson Cazarin](https://edsondev.com.br).
