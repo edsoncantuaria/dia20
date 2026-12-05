@@ -22,10 +22,8 @@ export async function assertNoHorizontalOverflow(page: Page) {
 }
 
 export async function runAxe(page: Page, context: string) {
-  const results = await new AxeBuilder({ page })
-    .disableRules(['color-contrast']) // checked manually via design tokens; keep axe for structural issues
-    .analyze();
-  const serious = results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''));
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter((v) => ['serious', 'critical', 'moderate'].includes(v.impact ?? ''));
   expect(serious, `Axe violações (${context}): ${JSON.stringify(serious.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help })), null, 2)}`).toEqual([]);
 }
 

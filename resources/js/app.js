@@ -201,6 +201,85 @@ Alpine.data('cnpjLookup', (urlTemplate) => ({
     },
 }));
 
+// Landing: reveal + assinatura (respeita reduced-motion)
+function initLandingMotion() {
+    document.documentElement.classList.add('js');
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealItems = Array.from(document.querySelectorAll('.reveal-on-scroll'));
+    const counters = Array.from(document.querySelectorAll('[data-counter]'));
+    const signature = document.querySelector('[data-signature="calendar"]');
+    const bar = document.querySelector('[data-signature-bar]');
+
+    const showCounter = (el) => {
+        const target = parseInt(el.getAttribute('data-counter') || '0', 10);
+        if (reduce) { el.textContent = String(target); return; }
+        if (el.dataset.counted === '1') return;
+        el.dataset.counted = '1';
+        const duration = 900;
+        const start = performance.now();
+        const step = (now) => {
+            const p = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = String(Math.round(target * eased));
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = String(target);
+        };
+        requestAnimationFrame(step);
+    };
+
+    const reveal = (el) => {
+        el.classList.add('is-visible');
+        el.querySelectorAll('[data-counter]').forEach(showCounter);
+    };
+
+    if (reduce) {
+        // Sem movimento: mostra tudo, sem classe de animação da assinatura.
+        revealItems.forEach((el) => el.classList.add('is-visible'));
+        counters.forEach((el) => { el.textContent = el.getAttribute('data-counter') || el.textContent; });
+        if (bar) { bar.style.width = '62%'; }
+        return;
+    }
+
+    // Anima barra imediatamente visível no hero (sem scroll)
+    if (bar) {
+        requestAnimationFrame(() => bar.classList.add('is-animated'));
+    }
+
+    if (!('IntersectionObserver' in window)) {
+        revealItems.forEach(reveal);
+        if (signature) signature.classList.add('is-animated');
+        counters.forEach(showCounter);
+        if (bar) bar.classList.add('is-animated');
+        return;
+    }
+
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            reveal(el);
+            if (el.querySelector('[data-signature="calendar"]') || el.matches('[data-signature="calendar"]')) {
+                if (signature) signature.classList.add('is-animated');
+            }
+            if (el.querySelector('[data-signature-bar]') || el.matches('[data-signature-bar]')) {
+                if (bar) bar.classList.add('is-animated');
+            }
+            io.unobserve(el);
+        });
+    }, { threshold: 0.15 });
+
+    revealItems.forEach((el) => io.observe(el));
+    // Hero counters are above the fold
+    counters.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight) showCounter(el);
+    });
+}
+
+if (document.querySelector('[data-landing-root]')) {
+    initLandingMotion();
+}
+
 Alpine.start();
 
 // Service worker
