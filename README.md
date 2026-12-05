@@ -52,8 +52,8 @@ Expected output of `composer check`:
 
 ## What it validates
 
-- **Revenue rules**: entries, categories, monthly and yearly totals and the day-20 calendar logic, with feature and domain tests.
-- **Brazilian documents**: CNPJ validation and lookup handling (`tests/Feature/CnpjLookupTest.php`).
+- **Obligations and limits**: due-date rules (`tests/Unit/Domain/Obligations`) and the annual revenue limit (`tests/Unit/Domain/RevenueLimitTest.php`), plus revenue entries and totals in feature tests.
+- **Brazilian documents**: CNPJ validation and lookup handling (`tests/Unit/Rules/CnpjTest.php`, `tests/Feature/CnpjLookupTest.php`).
 - **Reminders and exports**: the reminder command and CSV/ICS exports are covered by feature tests.
 - **Security**: response headers, auth flows and error pages.
 - **Interface and landing**: Playwright with axe, computed contrast, reveal-on-scroll and calendar signature with reduced-motion support (`e2e/landing.spec.ts`).
