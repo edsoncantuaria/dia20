@@ -14,7 +14,10 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderPreferenceController;
 use App\Http\Controllers\RevenueController;
 use Carbon\CarbonImmutable;
+use App\Http\Controllers\HealthController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/health', HealthController::class)->name('health');
 
 Route::get('/', function () {
     $year = (int) now('America/Sao_Paulo')->format('Y');

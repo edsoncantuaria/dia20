@@ -50,6 +50,22 @@ Expected output of `composer check`:
 {"tool":"phpunit","result":"passed","tests":143,"passed":143,"assertions":406,...}
 ```
 
+## Run as a demo (Docker)
+
+Production image, port 3000, SQLite in a volume at `/data`:
+
+```sh
+docker build -t edsondev-demo-dia20 .
+docker run -d --name edsondev-demo-dia20 -p 3000:3000 \
+  -e APP_URL=https://dia20.edsondev.com.br -e TRUSTED_PROXIES='*' \
+  -e DIA20_SEED_DEMO=true -e DEMO_RESET_HOURS=6 -m 192m -v dia20_data:/data edsondev-demo-dia20
+```
+
+On the first boot the entrypoint generates a random `APP_KEY` persisted in the volume (`/data/app_key.txt`, never
+committed), runs the migrations and, with `DIA20_SEED_DEMO=true`, the existing `DemoSeeder` (login `demo@dia20.example` /
+`senha-demo-1234`). Every `DEMO_RESET_HOURS` hours (default 6; `0` disables it) the database is recreated with
+`migrate:fresh --seed` without stopping the container. Health check: `GET /health` (also used by the Docker `HEALTHCHECK`).
+
 ## What it validates
 
 - **Obligations and limits**: due-date rules (`tests/Unit/Domain/Obligations`) and the annual revenue limit (`tests/Unit/Domain/RevenueLimitTest.php`), plus revenue entries and totals in feature tests.
