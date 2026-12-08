@@ -13,3 +13,9 @@ Regras de prazo mudam. O Dia 20 mostra datas nominais e orienta a confirmar no P
 - Portal do Simples Nacional / PGMEI e gov.br — orientações para conferência e regularização. O Dia 20 não calcula imposto do excesso nem orienta decisão contábil; mostra a faixa e direciona para o Portal do Simples Nacional e para o contador.
 - Emissor Nacional de NFS-e (gov.br): https://www.nfse.gov.br/EmissorNacional — link externo informado no app; o Dia 20 não emite nota fiscal.
 
+## Parcelamento de débitos do MEI (consultadas em 2026-12-08)
+
+- Serviço oficial "Parcelar dívidas do MEI" (gov.br / Receita Federal): https://www.gov.br/pt-br/servicos/parcelar-imposto-mei — débitos declarados via DASN e não inscritos em Dívida Ativa da União; até 60 parcelas com parcela mínima de R$ 50,00; aprovação condicionada ao pagamento da 1ª parcela; rescisão com 3 parcelas em falta (seguidas ou não) ou falta da última parcela; 1 negociação por ano-calendário; confissão irretratável da dívida; IN RFB nº 1.508/2014; acesso com conta gov.br Prata ou Ouro. Acréscimos de atraso (multa de 0,33% ao dia limitada a 20% + juros Selic acumulada + 1% no mês do pagamento) são calculados exclusivamente pelo portal oficial.
+- Portal Regularize (PGFN): https://www.regularize.pgfn.gov.br — canal oficial para parcelamento e regularização de débitos já inscritos em Dívida Ativa da União.
+- Débito automático do DAS-MEI (Portal do Simples Nacional): opção disponível ao MEI devendo ser solicitada até 10 dias antes do vencimento.
+

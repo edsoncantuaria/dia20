@@ -142,6 +142,9 @@
 
     <p class="resumo-linha">
         <b>{{ $counts['paid'] }} pagos · {{ $counts['overdue'] }} atrasados · {{ $counts['due_soon'] }} vencendo · {{ $counts['open'] }} em aberto.</b>
+        @if ($counts['overdue'] > 0)
+            · <a href="{{ route('installments.show', ['business' => $business]) }}">{{ $counts['overdue'] }} {{ $counts['overdue'] === 1 ? 'atrasado' : 'atrasados' }} — ver como parcelar</a>
+        @endif
         @if ($revenueSummary)
             · <a href="{{ route('revenues.index', ['business' => $business, 'year' => $year]) }}">Ver faturamento</a> ({{ MeiReference::formatBrl($revenueSummary['total']) }})
         @else

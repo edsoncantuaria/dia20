@@ -8,7 +8,7 @@
 
 A deadline sheet for Brazilian MEI owners. DAS-MEI is due on the 20th. DASN-SIMEI is due by May 31.
 
-Clean v3 “Só o dia 20” interface (stone `#F5F4F0`, ink `#1A1817`, wine `#7E2231`, Space Grotesk + Inter + IBM Plex Mono) with no monthly calendar grid: just the next due date, the 12-month list, payment tracking, revenue ceiling meter, cashflow, DASN, NFS-e log, documents, PDF reports, credit simulator, and IRPF simulation. It does not calculate official taxes, does not pay the DAS, and does not integrate with government systems.
+Clean v3 “Só o dia 20” interface (stone `#F5F4F0`, ink `#1A1817`, wine `#7E2231`, Space Grotesk + Inter + IBM Plex Mono) with no monthly calendar grid: just the next due date, the 12-month list, payment tracking, overdue DAS installment simulator, revenue ceiling meter, cashflow, DASN, NFS-e log, documents, PDF reports, credit simulator, and IRPF simulation. It does not calculate official taxes, does not pay the DAS, and does not integrate with government systems.
 
 **Language:** **English** · [Português (BR)](README.pt-BR.md)
 
@@ -29,7 +29,11 @@ Clean v3 “Só o dia 20” interface (stone `#F5F4F0`, ink `#1A1817`, wine `#7E
 
 ## What it is
 
-Dia 20 calculates MEI obligations for the year based on the business opening date, shows nominal and shifted business-day due dates (e.g. `20 → 22`), tracks payments, monitors monthly gross revenue against the R$ 81,000 MEI limit (with 80% / 100% / 120% alerts), records cashflow (income and expenses), organizes DASN-SIMEI (May 31) and IRPF (May 29, 2026) checklists, logs NFS-e invoices, checks CNPJ status, and exports `.ics`, `.csv`, JSON, and PDF reports.
+Dia 20 calculates MEI obligations for the year based on the business opening date, shows nominal and shifted business-day due dates (e.g. `20 → 22`), tracks payments, lists overdue DAS guides with an installment simulator (`/negocio/{business}/parcelamento`), monitors monthly gross revenue against the R$ 81,000 MEI limit (with 80% / 100% / 120% alerts), records cashflow (income and expenses), organizes DASN-SIMEI (May 31) and IRPF (May 29, 2026) checklists, logs NFS-e invoices, checks CNPJ status, and exports `.ics`, `.csv`, JSON, and PDF reports.
+
+### Overdue DAS installment rules (official reference)
+
+Overdue MEI debts declared via DASN (and not yet enrolled in Dívida Ativa da União) can be parceled with Receita Federal in up to 60 installments with a R$ 50.00 minimum installment (IN RFB nº 1.508/2014; 1st installment validates the plan; missing 3 installments or the last one cancels it; 1 negotiation per calendar year). Dia 20 simulates nominal values only — fines (0.33%/day up to 20%) and Selic interest are calculated exclusively on the official portal: [gov.br/pt-br/servicos/parcelar-imposto-mei](https://www.gov.br/pt-br/servicos/parcelar-imposto-mei) (or [Regularize/PGFN](https://www.regularize.pgfn.gov.br) once in Dívida Ativa).
 
 Full product details, validation table, screenshots and FAQ: **[README.pt-BR.md](README.pt-BR.md)**.
 

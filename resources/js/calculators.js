@@ -87,6 +87,19 @@ export function registerCalculators(Alpine) {
         },
     }));
 
+    Alpine.data('installmentSimulator', (totalCents, maxInstallments, initialInstallments) => ({
+        totalCents: Number(totalCents) || 0,
+        maxInstallments: Number(maxInstallments) || 0,
+        parcelas: Number(initialInstallments) || 1,
+        get parcelaCents() {
+            const n = Math.max(1, Math.min(this.maxInstallments || 1, Number(this.parcelas) || 1));
+            return Math.round(this.totalCents / n);
+        },
+        brlCents(cents) {
+            return formatBrlNumber((Number(cents) || 0) / 100);
+        },
+    }));
+
     Alpine.data('irpfSimulator', (initialFat, initialDesp, initialAtv) => ({
         faturamentoInput: initialFat,
         despesasInput: initialDesp,

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Parcelamento oficial de DAS em atraso (2026-12-08)
+
+- **Nova tela Parcelamento (`/negocio/{business}/parcelamento`):** lista todos os DAS atrasados e não pagos desde a abertura do MEI até o ano corrente com soma nominal, simulador de parcelas (até 60x, parcela mínima R$ 50,00 via domínio `App\Domain\Installments\InstallmentPlan`), situação da DASN por ano e links oficiais para o serviço gov.br (`parcelar-imposto-mei`), PGMEI e Regularize (PGFN).
+- **Pontos de entrada:** link "Parcelamento" no menu "Mais", atalho no resumo de atrasados em `/ano/{year}`, link "Ver como parcelar" na nota de atraso em `/ano/{year}/{month}` e popover sobre débito automático (opção até 10 dias antes do vencimento) na linha "Onde pagar".
+- **Testes e capturas:** testes unitários (`InstallmentPlanTest`), feature (`InstallmentsTest`), E2E + Axe (`e2e/installments.spec.ts`) e capturas `parcelamento-light.png` e `parcelamento-mobile.png`.
+
 ### Implementação v3 “Só o dia 20” (2026-12-08)
 
 - **Nova identidade visual v3:** fundo pedra `#F5F4F0`, superfície `#FFFFFF`, tinta `#1A1817`, vinho `#7E2231` como única cor de ação (com modo escuro coerente em `data-theme="dark"`), fontes self-hosted **Space Grotesk**, **Inter** e **IBM Plex Mono** (substituindo Newsreader e JetBrains Mono).

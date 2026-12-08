@@ -37,7 +37,7 @@
     $user = auth()->user();
     $navBusiness = $user?->businesses()->first();
     $currentYear = (int) now('America/Sao_Paulo')->format('Y');
-    $maisActive = request()->routeIs('invoices.*', 'documents.*', 'reports.*', 'simulator.*', 'tax.*');
+    $maisActive = request()->routeIs('invoices.*', 'documents.*', 'reports.*', 'simulator.*', 'tax.*', 'installments.*');
 @endphp
 <body x-data>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -78,6 +78,10 @@
                             <a href="{{ route('tax.show', ['business' => $navBusiness, 'year' => $currentYear]) }}" @if(request()->routeIs('tax.*')) aria-current="page" @endif>
                                 Imposto de Renda
                                 <small>Quanto do faturamento é isento</small>
+                            </a>
+                            <a href="{{ route('installments.show', ['business' => $navBusiness]) }}" @if(request()->routeIs('installments.*')) aria-current="page" @endif>
+                                Parcelamento
+                                <small>Como parcelar DAS em atraso</small>
                             </a>
                         </div>
                     </details>

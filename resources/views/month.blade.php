@@ -82,7 +82,12 @@
                     </div>
                     <div class="linha">
                         <span class="rot">Onde pagar</span>
-                        <span class="val">PGMEI ou app MEI · Pix ou boleto</span>
+                        <span class="val">
+                            PGMEI ou app MEI · Pix ou boleto
+                            <x-info-popover label="Sobre débito automático do DAS" :dir="true">
+                                O MEI pode optar pelo débito automático do DAS no portal do Simples Nacional. A opção deve ser feita até 10 dias antes do vencimento.
+                            </x-info-popover>
+                        </span>
                     </div>
                 </div>
 
@@ -114,6 +119,7 @@
                         <x-info-popover label="Quanto é a multa por atraso">
                             Multa de 0,33% ao dia, limitada a 20%, mais juros. O valor exato já vem calculado na guia do PGMEI.
                         </x-info-popover>
+                        <a href="{{ route('installments.show', ['business' => $business]) }}">Ver como parcelar</a>
                     </p>
                 @endif
 

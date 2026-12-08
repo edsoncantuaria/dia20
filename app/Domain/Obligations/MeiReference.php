@@ -18,6 +18,10 @@ final class MeiReference
 
     public const CNPJ_CARD_URL = 'https://solucoes.receita.fazenda.gov.br/Servicos/cnpjreva/Cnpjreva_Solicitacao.asp';
 
+    public const PARCELAMENTO_GOV_URL = 'https://www.gov.br/pt-br/servicos/parcelar-imposto-mei';
+
+    public const REGULARIZE_URL = 'https://www.regularize.pgfn.gov.br';
+
     public const LIMIT_2027_CENTS = 11_000_000;
 
     public const IRPF_TAXABLE_LIMIT_CENTS = 3_558_400;

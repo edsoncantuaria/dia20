@@ -15,6 +15,7 @@ use App\Http\Controllers\DasnController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinancialController;
+use App\Http\Controllers\InstallmentController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderPreferenceController;
@@ -173,6 +174,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/negocio/{business}/imposto/{year}', [TaxController::class, 'show'])
         ->whereNumber('year')
         ->name('tax.show');
+
+    Route::get('/parcelamento', [InstallmentController::class, 'index'])
+        ->name('installments.index');
+    Route::get('/negocio/{business}/parcelamento', [InstallmentController::class, 'show'])
+        ->name('installments.show');
 
     Route::get('/conta', [AccountController::class, 'show'])->name('account.show');
     Route::put('/conta/senha', [AccountController::class, 'updatePassword'])->name('account.password');

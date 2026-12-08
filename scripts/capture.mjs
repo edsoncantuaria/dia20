@@ -39,6 +39,7 @@ function startServer() {
     CACHE_STORE: 'file',
     QUEUE_CONNECTION: 'sync',
     MAIL_MAILER: 'log',
+    DIA20_RATE_LIMIT: '1000',
   };
   const p = spawn('php', ['artisan', 'serve', '--host=127.0.0.1', `--port=${port}`], {
     cwd: root, env, stdio: ['ignore', 'pipe', 'pipe']
@@ -284,6 +285,28 @@ async function main() {
     await gp.screenshot({ path: path.join(framesDir, '07.png') });
 
     await gifContext.close();
+
+    console.log('Capturando parcelamento (6 DAS atrasados = R$ 492,30)...');
+    await sh('php', [
+      '-r',
+      "$pdo = new PDO('sqlite:' . $argv[1]); $pdo->exec(\"DELETE FROM payments WHERE kind = 'das' AND competence IN ('2026-05','2026-06','2026-07','2026-08','2026-09','2026-10')\");",
+      dbPath,
+    ]);
+    await setTheme('light');
+    await page.goto(`${baseURL}/parcelamento`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(300);
+    await snap(page, 'parcelamento-light');
+
+    const mobileParcCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'pt-BR' });
+    const mpParc = await mobileParcCtx.newPage();
+    await mpParc.goto(baseURL, { waitUntil: 'networkidle' });
+    await mpParc.evaluate(() => localStorage.setItem('dia20-theme', 'light'));
+    await login(mpParc);
+    await mpParc.goto(`${baseURL}/parcelamento`, { waitUntil: 'networkidle' });
+    await mpParc.waitForTimeout(300);
+    await snap(mpParc, 'parcelamento-mobile');
+    await mobileParcCtx.close();
+
     await context.close();
     await browser.close();
 
