@@ -19,6 +19,9 @@ class ReminderPreferenceController extends Controller
             'remind_7d' => true,
             'remind_3d' => true,
             'remind_on_day' => true,
+            'remind_dasn' => true,
+            'has_employee' => false,
+            'remind_esocial' => true,
         ]);
 
         return view('preferences', [
@@ -35,11 +38,16 @@ class ReminderPreferenceController extends Controller
             'business_id' => $business->id,
         ]);
 
-        $preferences->update([
-            'remind_7d' => $request->boolean('remind_7d'),
-            'remind_3d' => $request->boolean('remind_3d'),
-            'remind_on_day' => $request->boolean('remind_on_day'),
-        ]);
+        $payload = [];
+        foreach (['remind_7d', 'remind_3d', 'remind_on_day', 'remind_dasn', 'has_employee', 'remind_esocial'] as $field) {
+            if ($request->has($field)) {
+                $payload[$field] = $request->boolean($field);
+            }
+        }
+
+        if ($payload !== []) {
+            $preferences->update($payload);
+        }
 
         return back()->with('status', 'Preferências de lembrete salvas.');
     }

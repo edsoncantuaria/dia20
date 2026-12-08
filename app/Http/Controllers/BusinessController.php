@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBusinessRequest;
+use App\Http\Requests\UpdateBusinessRequest;
 use App\Models\Business;
 use App\Models\ReminderPreference;
 use Illuminate\Http\RedirectResponse;
@@ -37,9 +38,21 @@ class BusinessController extends Controller
             'remind_7d' => true,
             'remind_3d' => true,
             'remind_on_day' => true,
+            'remind_dasn' => true,
+            'has_employee' => false,
+            'remind_esocial' => true,
         ]);
 
         return redirect()->route('year.show', ['year' => now()->year])
             ->with('status', 'MEI cadastrado. Você já pode acompanhar seus prazos.');
+    }
+
+    public function update(UpdateBusinessRequest $request, Business $business): RedirectResponse
+    {
+        $this->authorize('update', $business);
+
+        $business->update($request->validated());
+
+        return back()->with('status', 'Dados do negócio atualizados.');
     }
 }

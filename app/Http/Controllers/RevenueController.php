@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Obligations\MeiReference;
 use App\Domain\Revenue\RevenueActivity;
 use App\Domain\Revenue\RevenueInvoice;
 use App\Domain\Revenue\RevenueLimit;
@@ -10,6 +11,7 @@ use App\Models\Business;
 use App\Models\Revenue;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -28,12 +30,26 @@ class RevenueController extends Controller
             ->get();
 
         $summary = $this->summarize($business, $year, $revenues);
+        $now = CarbonImmutable::now('America/Sao_Paulo');
+        $monthlyGrid = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $cents = (int) $revenues->filter(fn (Revenue $r): bool => (int) $r->received_on->format('n') === $m)->sum('amount_cents');
+            $monthlyGrid[] = [
+                'month' => $m,
+                'label' => MeiReference::monthName($m),
+                'cents' => $cents,
+                'input' => number_format($cents / 100, 2, ',', '.'),
+            ];
+        }
 
         return view('revenues.index', [
             'business' => $business,
             'year' => $year,
             'revenues' => $revenues,
             'summary' => $summary,
+            'monthlyGrid' => $monthlyGrid,
+            'currentMonth' => (int) $now->format('Y') === $year ? (int) $now->format('n') : 12,
+            'now' => $now,
         ]);
     }
 
@@ -58,6 +74,85 @@ class RevenueController extends Controller
         return redirect()
             ->route('revenues.index', ['business' => $business, 'year' => $year])
             ->with('status', 'Receita registrada.');
+    }
+
+    public function syncMonthly(Request $request, Business $business, int $year): RedirectResponse
+    {
+        $this->authorize('update', $business);
+        abort_unless($year >= 2000 && $year <= 2100, 404);
+
+        $validated = $request->validate([
+            'months' => ['required', 'array'],
+            'months.*' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $activity = $business->activity === 'comercio_industria'
+            ? RevenueActivity::ComercioIndustria
+            : RevenueActivity::Servicos;
+
+        $today = CarbonImmutable::now('America/Sao_Paulo');
+        $updated = 0;
+
+        foreach ($validated['months'] as $monthKey => $rawValue) {
+            $month = (int) $monthKey;
+            if ($month < 1 || $month > 12) {
+                continue;
+            }
+
+            $clean = str_replace(['R$', ' ', '.'], '', trim((string) $rawValue));
+            $clean = str_replace(',', '.', $clean);
+            if ($clean === '' || ! is_numeric($clean)) {
+                continue;
+            }
+
+            $targetCents = max(0, (int) round((float) $clean * 100));
+            $currentCents = (int) $business->revenues()
+                ->whereYear('received_on', $year)
+                ->whereMonth('received_on', $month)
+                ->sum('amount_cents');
+
+            if ($targetCents === $currentCents) {
+                continue;
+            }
+
+            $date = CarbonImmutable::create($year, $month, 1, 0, 0, 0, 'America/Sao_Paulo');
+            if ($date->greaterThan($today)) {
+                continue;
+            }
+
+            if ($targetCents > $currentCents) {
+                $business->revenues()->create([
+                    'received_on' => $date->toDateString(),
+                    'amount_cents' => $targetCents - $currentCents,
+                    'activity' => $activity,
+                    'invoice' => RevenueInvoice::SemNota,
+                    'note' => 'Ajuste mensal de '.strtolower(MeiReference::monthName($month)),
+                ]);
+                $updated++;
+            } else {
+                $business->revenues()
+                    ->whereYear('received_on', $year)
+                    ->whereMonth('received_on', $month)
+                    ->delete();
+
+                if ($targetCents > 0) {
+                    $business->revenues()->create([
+                        'received_on' => $date->toDateString(),
+                        'amount_cents' => $targetCents,
+                        'activity' => $activity,
+                        'invoice' => RevenueInvoice::SemNota,
+                        'note' => 'Receita consolidada de '.strtolower(MeiReference::monthName($month)),
+                    ]);
+                }
+                $updated++;
+            }
+        }
+
+        $message = $updated > 0 ? 'Valores mensais atualizados.' : 'Nenhuma alteração para salvar.';
+
+        return redirect()
+            ->route('revenues.index', ['business' => $business, 'year' => $year])
+            ->with('status', $message);
     }
 
     public function destroy(Business $business, Revenue $revenue): RedirectResponse
@@ -138,12 +233,6 @@ class RevenueController extends Controller
         $remaining = max(0, $limit - $total);
         $remainingTolerance = max(0, $tolerance - $total);
 
-        $monthNames = [
-            1 => 'Janeiro', 2 => 'Fevereiro', 3 => 'Março', 4 => 'Abril',
-            5 => 'Maio', 6 => 'Junho', 7 => 'Julho', 8 => 'Agosto',
-            9 => 'Setembro', 10 => 'Outubro', 11 => 'Novembro', 12 => 'Dezembro',
-        ];
-
         $months = [];
         for ($m = 1; $m <= 12; $m++) {
             $items = $revenues->filter(fn (Revenue $r): bool => (int) $r->received_on->format('n') === $m);
@@ -159,7 +248,7 @@ class RevenueController extends Controller
 
             $months[] = [
                 'month' => $m,
-                'label' => $monthNames[$m],
+                'label' => MeiReference::monthName($m),
                 'commerce_with' => $commerceWith,
                 'commerce_without' => $commerceWithout,
                 'services_with' => $servicesWith,

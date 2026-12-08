@@ -1,12 +1,20 @@
-@props(['status'])
+@props([
+    'status',
+    'label' => null,
+])
 @php
-    $value = $status instanceof \BackedEnum ? $status->value : (string) $status;
-    $label = $status instanceof \App\Domain\Obligations\ObligationStatus ? $status->label() : $value;
-    $class = match ($value) {
-        'paid' => 'stamp-paid',
-        'overdue' => 'stamp-overdue',
-        'due_soon' => 'stamp-soon',
-        default => 'stamp-open',
+    $value = is_string($status) ? $status : $status->value;
+    $text = $label ?? (is_string($status) ? match ($status) {
+        'paid' => 'Pago',
+        'overdue' => 'Atrasado',
+        'due_soon' => 'Vence em breve',
+        default => 'Em aberto',
+    } : $status->label());
+    $cls = match ($value) {
+        'paid' => 'st-pago',
+        'overdue' => 'st-atrasado',
+        'due_soon' => 'st-vencendo',
+        default => 'st-aberto',
     };
 @endphp
-<span class="stamp {{ $class }}">{{ $label }}</span>
+<span {{ $attributes->merge(['class' => 'selo '.$cls]) }}><span class="ponto" aria-hidden="true"></span>{{ $text }}</span>

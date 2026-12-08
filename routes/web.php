@@ -1,6 +1,8 @@
 <?php
 
 use App\Domain\Obligations\Calendar;
+use App\Domain\Obligations\MeiReference;
+use App\Domain\Obligations\ObligationKind;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -9,34 +11,65 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\CnpjController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DasnController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExportController;
+use App\Http\Controllers\FinancialController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderPreferenceController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RevenueController;
+use App\Http\Controllers\SimulatorController;
+use App\Http\Controllers\TaxController;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $year = (int) now('America/Sao_Paulo')->format('Y');
-    $demoOpenedAt = CarbonImmutable::create(2024, 3, 10, 0, 0, 0, 'America/Sao_Paulo');
+    $now = CarbonImmutable::now('America/Sao_Paulo');
+    $year = (int) $now->format('Y');
+    $demoOpenedAt = CarbonImmutable::create(2024, 1, 15, 0, 0, 0, 'America/Sao_Paulo');
     $obligations = Calendar::forYear($year, $demoOpenedAt);
-    $byMonth = [];
-    foreach ($obligations as $obligation) {
-        $month = (int) $obligation->nominalDueDate->format('n');
-        $byMonth[$month][] = $obligation;
+
+    $nextDas = null;
+    foreach ($obligations as $ob) {
+        if ($ob->kind !== ObligationKind::Das) {
+            continue;
+        }
+        $due = CarbonImmutable::instance($ob->nominalDueDate)->startOfDay();
+        if ($due->greaterThanOrEqualTo($now->startOfDay())) {
+            $nextDas = $ob;
+            break;
+        }
     }
-    $demoStatuses = [
-        1 => 'paid', 2 => 'paid', 3 => 'paid', 4 => 'overdue', 5 => 'due_soon',
-        6 => 'open', 7 => 'open', 8 => 'open', 9 => 'open', 10 => 'open', 11 => 'open', 12 => 'open',
-    ];
+
+    if ($nextDas === null) {
+        $nextYearObligations = Calendar::forYear($year + 1, $demoOpenedAt);
+        foreach ($nextYearObligations as $ob) {
+            if ($ob->kind === ObligationKind::Das) {
+                $nextDas = $ob;
+                break;
+            }
+        }
+    }
+
+    $effectiveDue = $nextDas !== null
+        ? CarbonImmutable::instance($nextDas->fallsOnNonBusinessDay ? $nextDas->nextBusinessDay : $nextDas->nominalDueDate)
+        : CarbonImmutable::create($year, 5, 20, 0, 0, 0, 'America/Sao_Paulo');
+
+    $daysUntil = max(0, (int) $now->startOfDay()->diffInDays($effectiveDue->startOfDay(), false));
 
     return view('welcome', [
-        'demoYear' => $year,
-        'demoByMonth' => $byMonth,
-        'demoStatuses' => $demoStatuses,
-        'demoBusinessName' => 'Ateliê Aurora (exemplo)',
+        'now' => $now,
+        'year' => $year,
+        'nextDas' => $nextDas,
+        'effectiveDue' => $effectiveDue,
+        'daysUntil' => $daysUntil,
+        'guideLabel' => MeiReference::formatBrl(MeiReference::dasAmountCents('servicos')),
     ]);
 })->name('home');
+
+Route::get('/simulador', [SimulatorController::class, 'show'])->name('simulator.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/registro', [RegisteredUserController::class, 'create'])->name('register');
@@ -61,6 +94,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/onboarding', [BusinessController::class, 'create'])->name('onboarding');
     Route::post('/onboarding', [BusinessController::class, 'store'])->name('onboarding.store');
+    Route::put('/negocio/{business}', [BusinessController::class, 'update'])->name('businesses.update');
 
     Route::get('/consulta/cnpj/{cnpj}', [CnpjController::class, 'show'])->middleware('throttle:cnpj')->name('cnpj.show');
 
@@ -92,11 +126,53 @@ Route::middleware('auth')->group(function () {
         ->name('revenues.index');
     Route::post('/negocio/{business}/faturamento', [RevenueController::class, 'store'])
         ->name('revenues.store');
+    Route::post('/negocio/{business}/faturamento/{year}/mensal', [RevenueController::class, 'syncMonthly'])
+        ->whereNumber('year')
+        ->name('revenues.monthly.sync');
     Route::delete('/negocio/{business}/faturamento/{revenue}', [RevenueController::class, 'destroy'])
         ->name('revenues.destroy');
     Route::get('/negocio/{business}/faturamento/{year}/exportar.csv', [RevenueController::class, 'csv'])
         ->whereNumber('year')
         ->name('revenues.csv');
+
+    Route::get('/negocio/{business}/financeiro/{year}', [FinancialController::class, 'index'])
+        ->whereNumber('year')
+        ->name('financial.index');
+    Route::post('/negocio/{business}/financeiro/despesas', [FinancialController::class, 'storeExpense'])
+        ->name('expenses.store');
+    Route::delete('/negocio/{business}/financeiro/despesas/{expense}', [FinancialController::class, 'destroyExpense'])
+        ->name('expenses.destroy');
+    Route::post('/negocio/{business}/financeiro/receitas', [FinancialController::class, 'storeRevenue'])
+        ->name('financial.revenues.store');
+
+    Route::get('/negocio/{business}/dasn/{year}', [DasnController::class, 'show'])
+        ->whereNumber('year')
+        ->name('dasn.show');
+
+    Route::get('/negocio/{business}/notas', [InvoiceController::class, 'index'])
+        ->name('invoices.index');
+    Route::post('/negocio/{business}/notas', [InvoiceController::class, 'store'])
+        ->name('invoices.store');
+
+    Route::get('/negocio/{business}/documentos', [DocumentController::class, 'index'])
+        ->name('documents.index');
+
+    Route::get('/negocio/{business}/relatorios', [ReportController::class, 'index'])
+        ->name('reports.index');
+    Route::get('/negocio/{business}/relatorios/mensal/{year}/{month}.pdf', [ReportController::class, 'monthlyPdf'])
+        ->whereNumber('year')
+        ->whereNumber('month')
+        ->name('reports.monthly.pdf');
+    Route::get('/negocio/{business}/relatorios/categoria/{year}.pdf', [ReportController::class, 'categoryPdf'])
+        ->whereNumber('year')
+        ->name('reports.category.pdf');
+    Route::get('/negocio/{business}/relatorios/dasn/{year}.pdf', [ReportController::class, 'dasnPdf'])
+        ->whereNumber('year')
+        ->name('reports.dasn.pdf');
+
+    Route::get('/negocio/{business}/imposto/{year}', [TaxController::class, 'show'])
+        ->whereNumber('year')
+        ->name('tax.show');
 
     Route::get('/conta', [AccountController::class, 'show'])->name('account.show');
     Route::put('/conta/senha', [AccountController::class, 'updatePassword'])->name('account.password');

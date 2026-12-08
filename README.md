@@ -6,15 +6,15 @@
 
 # Dia 20
 
-A calendar for Brazilian MEI tax deadlines. DAS-MEI is due on the 20th. DASN-SIMEI is due by May 31.
+A deadline sheet for Brazilian MEI owners. DAS-MEI is due on the 20th. DASN-SIMEI is due by May 31.
 
-For MEI owners who want the whole year on one sheet, payment tracking, and reminders. It does not calculate taxes, does not pay the DAS, and does not integrate with government systems.
+Clean v3 “Só o dia 20” interface (stone `#F5F4F0`, ink `#1A1817`, wine `#7E2231`, Space Grotesk + Inter + IBM Plex Mono) with no monthly calendar grid: just the next due date, the 12-month list, payment tracking, revenue ceiling meter, cashflow, DASN, NFS-e log, documents, PDF reports, credit simulator, and IRPF simulation. It does not calculate official taxes, does not pay the DAS, and does not integrate with government systems.
 
 **Language:** **English** · [Português (BR)](README.pt-BR.md)
 
 [Quickstart](#quickstart) · [What it is](#what-it-is) · [How to test](#how-to-test) · [License](#license)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-2f6f4e)
+![License: MIT](https://img.shields.io/badge/license-MIT-7E2231)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-4F5B93)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20)
 
@@ -24,12 +24,12 @@ For MEI owners who want the whole year on one sheet, payment tracking, and remin
 > Dia 20 is a local organization tool. It **does not replace PGMEI or an accountant**. Confirm deadlines and payments through official channels.
 
 <p align="center">
-  <img src="docs/assets/preview.gif" alt="Dia 20 flow: landing, login, year calendar, payment marking and revenue tracking" width="760">
+  <img src="docs/assets/preview.gif" alt="Dia 20 v3 flow: landing, login, 12-month DAS list, shifted due date card, revenue meter, cashflow, and IRPF simulation" width="760">
 </p>
 
 ## What it is
 
-Dia 20 is a web app that calculates MEI obligations for the year based on the business opening date. It shows the nominal due date, flags non-business days (weekends/holidays) with the next business day, lets you record payments and monthly gross revenue, and exports the year as `.ics` or CSV.
+Dia 20 calculates MEI obligations for the year based on the business opening date, shows nominal and shifted business-day due dates (e.g. `20 → 22`), tracks payments, monitors monthly gross revenue against the R$ 81,000 MEI limit (with 80% / 100% / 120% alerts), records cashflow (income and expenses), organizes DASN-SIMEI (May 31) and IRPF (May 29, 2026) checklists, logs NFS-e invoices, checks CNPJ status, and exports `.ics`, `.csv`, JSON, and PDF reports.
 
 Full product details, validation table, screenshots and FAQ: **[README.pt-BR.md](README.pt-BR.md)**.
 
@@ -47,22 +47,24 @@ Expected output of `composer check`:
 ```text
 {"tool":"pint","result":"passed"}
 {"tool":"phpstan","result":"passed","errors":0}
-{"tool":"phpunit","result":"passed","tests":143,"passed":143,"assertions":406,...}
+{"tool":"phpunit","result":"passed","tests":156,"passed":156,"assertions":473,...}
 ```
 
 ## What it validates
 
-- **Obligations and limits**: due-date rules (`tests/Unit/Domain/Obligations`) and the annual revenue limit (`tests/Unit/Domain/RevenueLimitTest.php`), plus revenue entries and totals in feature tests.
+- **Obligations and limits**: due-date rules (`tests/Unit/Domain/Obligations`) and the annual revenue limit (`tests/Unit/Domain/RevenueLimitTest.php`), plus monthly revenue sync and detailed entries (`tests/Feature/RevenueTest.php`).
+- **Cashflow and v3 screens**: expenses CRUD, quick revenues, DASN May 31 rule, NFS-e log, documents, server-generated PDF binaries (`%PDF-1.4`), credit simulator, and IRPF simulation (`tests/Feature/FinancialTest.php`, `tests/Feature/V3ScreensTest.php`).
 - **Brazilian documents**: CNPJ validation and lookup handling (`tests/Unit/Rules/CnpjTest.php`, `tests/Feature/CnpjLookupTest.php`).
-- **Reminders and exports**: the reminder command and CSV/ICS exports are covered by feature tests.
-- **Security**: response headers, auth flows and error pages.
-- **Interface and landing**: Playwright with axe, computed contrast, reveal-on-scroll and calendar signature with reduced-motion support (`e2e/landing.spec.ts`).
+- **Reminders and exports**: reminder command, DASN/eSocial preferences, and `.ics`/`.csv`/JSON/PDF exports (`tests/Feature/SendRemindersCommandTest.php`, `tests/Feature/ExportTest.php`, `tests/Feature/PreferencesAndAccountTest.php`).
+- **Security**: CSP and security headers, auth flows, authorization policies, and error pages.
+- **Interface and accessibility**: 81 Playwright E2E + strict Axe tests across light/dark themes and `360px`/`390px`/`768px`/`1440px` viewports (`e2e/`).
 
 ## How to test
 
 ```bash
 composer check
 npm run build
+npx playwright test
 ```
 
 `composer check` runs `pint --test`, `phpstan analyse` and `php artisan test` (same gate as CI).

@@ -1,226 +1,231 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => $monthName.' de '.$year])
 
 @section('content')
 @php
-    $monthNames = [1=>'Janeiro',2=>'Fevereiro',3=>'Março',4=>'Abril',5=>'Maio',6=>'Junho',7=>'Julho',8=>'Agosto',9=>'Setembro',10=>'Outubro',11=>'Novembro',12=>'Dezembro'];
-    $monthName = $monthNames[$month] ?? (string) $month;
-    $prev = \Carbon\CarbonImmutable::create($year, $month, 1)->subMonth();
-    $next = \Carbon\CarbonImmutable::create($year, $month, 1)->addMonth();
+    use App\Domain\Obligations\MeiReference;
+    use App\Domain\Obligations\ObligationStatus;
+
+    $todayFormatted = $now->format('j').' de '.strtolower(MeiReference::monthName((int) $now->format('n'))).' de '.$now->format('Y');
+    $guideLabel = MeiReference::formatBrl($guideCents);
+    $activityShort = MeiReference::activityShortLabel($business->activity);
+
+    $ob = $dasPresenter?->obligation;
+    $effectiveDate = $ob ? ($ob->fallsOnNonBusinessDay ? $ob->nextBusinessDay : $ob->nominalDueDate) : null;
+    $effectiveCarbon = $effectiveDate ? \Carbon\CarbonImmutable::instance($effectiveDate) : null;
+    $nominalDay = $ob ? (int) $ob->nominalDueDate->format('j') : 20;
+    $effectiveDay = $effectiveDate ? (int) $effectiveDate->format('j') : 20;
 @endphp
 
-<div class="print-header">
-    <div>
-        <p class="mono" style="font-size:9pt;letter-spacing:0.08em;text-transform:uppercase;color:#555;margin-bottom:4px;">Dia 20 — livro-caixa do mês</p>
-        <h1>{{ $monthName }} de {{ $year }}</h1>
-        <p style="font-size:10pt;color:#444;margin-top:4px;">{{ $business->name }} · CNPJ {{ $business->maskedCnpj() }}</p>
-    </div>
-    <div class="print-meta">
-        <p>Gerado em {{ $now->format('d/m/Y') }}</p>
-    </div>
-</div>
+<div class="wrap">
+    <section class="pagina animar" style="padding-bottom:18px;">
+        <p class="eyebrow">O mês · DAS-MEI · {{ $business->name }} · <span class="hoje">hoje, {{ $todayFormatted }}</span></p>
+    </section>
 
-<div class="page-header">
-    <div>
-        <a class="back-link no-print" href="{{ route('year.show', ['year' => $year]) }}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Voltar para {{ $year }}</span>
-        </a>
-        <p class="page-kicker">Mês</p>
-        <h1 class="page-title">{{ $monthName }} <span class="muted" style="font-weight:400;">de</span> {{ $year }}</h1>
-        <p class="page-subtitle">{{ $business->name }} <span class="muted">·</span> <span class="mono" style="font-size:0.875em;">{{ $business->maskedCnpj() }}</span></p>
-    </div>
-    <div class="page-actions no-print">
-        <a class="btn btn-secondary btn-sm" href="{{ route('month.show', ['year' => $prev->year, 'month' => $prev->month]) }}" aria-label="Mês anterior, {{ $monthNames[$prev->month] }} de {{ $prev->year }}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>{{ $monthNames[$prev->month] }}</span>
-        </a>
-        <a class="btn btn-secondary btn-sm" href="{{ route('month.show', ['year' => $next->year, 'month' => $next->month]) }}" aria-label="Próximo mês, {{ $monthNames[$next->month] }} de {{ $next->year }}">
-            <span>{{ $monthNames[$next->month] }}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
-        </a>
-    </div>
-</div>
+    <div class="ficha-wrap">
+        <div class="card ficha animar">
+            <div class="topo-ficha">
+                <h1>{{ $monthName }} de {{ $year }}</h1>
+                @if ($dasPresenter)
+                    <x-stamp :status="$dasPresenter->status" />
+                @endif
+                <div class="nav-mes">
+                    <a href="{{ route('month.show', ['year' => $prevYear, 'month' => $prevMonth]) }}">← {{ $prevMonthName }}<span class="sr-only"> (mês anterior)</span></a>
+                    <a href="{{ route('month.show', ['year' => $nextYear, 'month' => $nextMonth]) }}">{{ $nextMonthName }} →<span class="sr-only"> (próximo mês)</span></a>
+                </div>
+            </div>
 
-<div class="card">
-    <div class="ledger-head">
-        <div>
-            <h2 class="section-title">Obrigações do mês</h2>
-            <p class="section-sub">O que vence em {{ mb_strtolower($monthName) }} de {{ $year }}, com registro de pagamento.</p>
-        </div>
-        <p class="mono muted" style="font-size:0.75rem;letter-spacing:0.04em;">{{ count($obligations) }} {{ count($obligations) === 1 ? 'item' : 'itens' }}</p>
-    </div>
+            @if ($dasPresenter && $ob && $effectiveDate)
+                <div class="deslocamento">
+                    @if ($ob->fallsOnNonBusinessDay)
+                        <div class="dia riscado">
+                            <span class="num-riscado">{{ $nominalDay }}</span>
+                            <small>{{ MeiReference::weekdayName($ob->nominalDueDate) }}, {{ $nominalDay }} de {{ strtolower($monthName) }}</small>
+                        </div>
+                        <div class="seta" aria-hidden="true">→</div>
+                        <div class="dia util">
+                            {{ $effectiveDay }}
+                            <small>{{ MeiReference::formatShortDate($effectiveDate) }}</small>
+                        </div>
+                    @else
+                        <div class="dia">
+                            {{ $nominalDay }}
+                            <small>{{ MeiReference::weekdayName($ob->nominalDueDate) }}, {{ $nominalDay }} de {{ strtolower($monthName) }} de {{ $year }}</small>
+                        </div>
+                    @endif
+                </div>
 
-    @if (count($obligations) === 0)
-        <div class="empty-state" style="padding:2.5rem 1rem;">
-            <p class="empty-title">Nenhuma obrigação neste mês</p>
-            <p class="empty-text">Para este MEI, não há DAS nem DASN com vencimento em {{ mb_strtolower($monthName) }} de {{ $year }}.</p>
-        </div>
-    @else
-        <div class="ledger">
-            <div class="ledger-table-wrap">
-                <table class="ledger-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Obrigação</th>
-                            <th scope="col">Competência</th>
-                            <th scope="col">Vencimento</th>
-                            <th scope="col">Situação</th>
-                            <th scope="col">Pagamento / observação</th>
-                            <th scope="col" class="no-print">Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    @foreach ($obligations as $item)
-                        <tr>
-                            <td>
-                                <span class="ledger-kind">{{ $item->obligation->kind->label() }}</span>
-                            </td>
-                            <td class="mono">{{ $item->obligation->competence }}</td>
-                            <td>
-                                <div class="mono">{{ $item->obligation->dueDateLabel() }}</div>
-                                @if ($item->obligation->fallsOnNonBusinessDay)
-                                    <div class="ledger-note">
-                                        <span class="warn-dot" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-right:4px;"></span>
-                                        <span>Dia sem expediente. Dia útil seguinte: <span class="mono">{{ $item->obligation->nextBusinessDayLabel() }}</span>.</span>
-                                    </div>
-                                    <div class="ledger-note">Recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.</div>
-                                @endif
-                            </td>
-                            <td><x-stamp :status="$item->status" /></td>
-                            <td>
-                                @if ($item->payment)
-                                    <div class="ledger-payment">
-                                        <div><span class="muted">Pago em</span> <span class="mono">{{ $item->payment->paid_on?->format('d/m/Y') }}</span></div>
-                                        @if ($item->payment->amount_cents !== null)
-                                            <div><span class="muted">Valor</span> <span class="mono">R$ {{ number_format($item->payment->amount_cents / 100, 2, ',', '.') }}</span></div>
-                                        @endif
-                                        @if ($item->payment->note)
-                                            <div class="ledger-note"><span class="muted">Obs.:</span> {{ $item->payment->note }}</div>
-                                        @endif
-                                    </div>
-                                @else
-                                    <span class="muted">—</span>
-                                @endif
-                            </td>
-                            <td class="no-print">
-                                @if ($item->payment)
-                                    <button type="button"
-                                        class="btn btn-secondary btn-sm"
-                                        @click="$dispatch('dia20-confirm', {
-                                            title: 'Desfazer pagamento',
-                                            message: 'O registro de pagamento de {{ $item->obligation->kind->label() }} (competência {{ $item->obligation->competence }}) será removido. A obrigação voltará a ficar em aberto.',
-                                            confirmLabel: 'Desfazer pagamento',
-                                            cancelLabel: 'Cancelar',
-                                            danger: false,
-                                            action: '{{ route('payments.destroy', ['business' => $business, 'payment' => $item->payment]) }}',
-                                            method: 'DELETE',
-                                            fields: {},
-                                            trigger: $el
-                                        })">
-                                        Desfazer pagamento
-                                    </button>
-                                @else
-                                    <button type="button"
-                                        class="btn btn-sm"
-                                        @click="$dispatch('dia20-pay', {
-                                            action: '{{ route('payments.store', ['business' => $business]) }}',
-                                            kind: '{{ $item->obligation->kind->value }}',
-                                            competence: '{{ $item->obligation->competence }}',
-                                            label: '{{ $item->obligation->kind->label() }} — {{ $item->obligation->competence }}',
-                                            paidOn: '{{ $now->format('Y-m-d') }}',
-                                            trigger: $el
-                                        })">
-                                        Marcar como pago
-                                    </button>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                    </tbody>
+                <p class="explica">
+                    @if ($ob->fallsOnNonBusinessDay)
+                        @php $reason = MeiReference::nonBusinessReason($ob->nominalDueDate); @endphp
+                        O dia 20 cai {{ $reason === 'feriado' ? 'num feriado' : 'num '.$reason }} — o vencimento vai para <b>{{ MeiReference::formatShortDate($effectiveDate) }}</b>.
+                    @else
+                        O dia 20 cai numa {{ MeiReference::weekdayName($ob->nominalDueDate) }}. Vence no próprio dia 20.
+                    @endif
+                </p>
+
+                <div class="fatos">
+                    <div class="linha">
+                        <span class="rot">Obrigação</span>
+                        <span class="val">DAS-MEI</span>
+                    </div>
+                    <div class="linha">
+                        <span class="rot">Competência</span>
+                        <span class="val">{{ MeiReference::competenceLabel($ob->competence) }}</span>
+                    </div>
+                    <div class="linha">
+                        <span class="rot">Guia do mês ({{ $activityShort }})</span>
+                        <span class="val mono">{{ $guideLabel }}</span>
+                    </div>
+                    <div class="linha">
+                        <span class="rot">Vence em</span>
+                        <span class="val mono">{{ MeiReference::formatShortDate($effectiveDate) }}</span>
+                    </div>
+                    <div class="linha">
+                        <span class="rot">Onde pagar</span>
+                        <span class="val">PGMEI ou app MEI · Pix ou boleto</span>
+                    </div>
+                </div>
+
+                @if ($dasPresenter->payment)
+                    <div class="pago-ok">
+                        <span class="check" aria-hidden="true">✓</span>
+                        <span>
+                            Pago em {{ $dasPresenter->payment->paid_on?->format('d/m/Y') ?? 'data não informada' }}@if ($dasPresenter->payment->amount_cents) · {{ MeiReference::formatBrl($dasPresenter->payment->amount_cents) }}@endif.
+                        </span>
+                        <button
+                            type="button"
+                            @click="$dispatch('dia20-confirm', {
+                                title: 'Desfazer pagamento?',
+                                message: 'O DAS-MEI de {{ $monthName }} de {{ $year }} voltará a ficar em aberto.',
+                                confirmLabel: 'Desfazer pagamento',
+                                cancelLabel: 'Cancelar',
+                                danger: true,
+                                action: '{{ route('payments.destroy', [$business, $dasPresenter->payment]) }}',
+                                method: 'DELETE',
+                                trigger: $el
+                            })"
+                        >Desfazer pagamento</button>
+                    </div>
+                @endif
+
+                @if ($dasPresenter->status === ObligationStatus::Overdue)
+                    <p class="nota">
+                        <b>Atrasado desde {{ MeiReference::formatShortDate($effectiveDate) }}.</b> O PGMEI recalcula multa e juros na guia.
+                        <x-info-popover label="Quanto é a multa por atraso">
+                            Multa de 0,33% ao dia, limitada a 20%, mais juros. O valor exato já vem calculado na guia do PGMEI.
+                        </x-info-popover>
+                    </p>
+                @endif
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+                    <a class="btn" href="{{ MeiReference::PGMEI_URL }}" target="_blank" rel="noopener">Emitir a guia no PGMEI ↗</a>
+                    @if (! $dasPresenter->payment)
+                        <button
+                            class="btn btn-sec"
+                            type="button"
+                            @click="$dispatch('dia20-pay', {
+                                action: '{{ route('payments.store', $business) }}',
+                                kind: '{{ $ob->kind->value }}',
+                                competence: '{{ $ob->competence }}',
+                                label: 'DAS-MEI · {{ $monthName }} de {{ $year }}',
+                                paidOn: '{{ $now->toDateString() }}',
+                                trigger: $el
+                            })"
+                        >Marcar como pago</button>
+                    @endif
+                </div>
+            @else
+                <div class="vazio">Nenhum DAS-MEI previsto para {{ strtolower($monthName) }} de {{ $year }} (antes da data de abertura do MEI).</div>
+            @endif
+
+            <details style="margin-top:22px;">
+                <summary style="cursor:pointer; font-weight:600; font-size:14.5px; color:var(--accent);">Ver os valores da guia em 2026</summary>
+                <table class="valores-guia">
+                    <tr class="{{ $business->activity === 'comercio_industria' ? 'destaque' : '' }}">
+                        <td>Comércio / indústria @if($business->activity === 'comercio_industria')<span class="tag">O SEU</span>@endif</td>
+                        <td>R$ 82,05</td>
+                    </tr>
+                    <tr class="{{ $business->activity === 'servicos' ? 'destaque' : '' }}">
+                        <td>Serviços @if($business->activity === 'servicos')<span class="tag">O SEU</span>@endif</td>
+                        <td>R$ 86,05</td>
+                    </tr>
+                    <tr class="{{ $business->activity === 'ambos' ? 'destaque' : '' }}">
+                        <td>Comércio e serviços @if($business->activity === 'ambos')<span class="tag">O SEU</span>@endif</td>
+                        <td>R$ 87,05</td>
+                    </tr>
                 </table>
-            </div>
+                <p class="nota">Valores oficiais de 2026 (salário mínimo de R$ 1.621,00). O valor exato da sua guia vem do PGMEI — o Dia 20 não calcula imposto.</p>
+            </details>
+        </div>
 
-            {{-- Mobile cards (same data, no horizontal scroll) --}}
-            <div class="ledger-cards">
-                @foreach ($obligations as $item)
-                    <article class="ledger-card">
-                        <div class="ledger-card-top">
-                            <div>
-                                <p class="ledger-kind">{{ $item->obligation->kind->label() }}</p>
-                                <p class="mono muted" style="font-size:0.75rem;margin-top:0.125rem;">Competência {{ $item->obligation->competence }}</p>
-                            </div>
-                            <x-stamp :status="$item->status" />
-                        </div>
-                        <dl class="ledger-dl">
-                            <div>
-                                <dt>Vencimento</dt>
-                                <dd class="mono">{{ $item->obligation->dueDateLabel() }}</dd>
-                            </div>
-                            @if ($item->obligation->fallsOnNonBusinessDay)
-                                <div class="ledger-dl-full">
-                                    <dt>Situação do dia</dt>
-                                    <dd>Dia sem expediente. Dia útil seguinte: <span class="mono">{{ $item->obligation->nextBusinessDayLabel() }}</span>. Recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.</dd>
-                                </div>
-                            @endif
-                            @if ($item->payment)
-                                <div>
-                                    <dt>Pago em</dt>
-                                    <dd class="mono">{{ $item->payment->paid_on?->format('d/m/Y') }}</dd>
-                                </div>
-                                @if ($item->payment->amount_cents !== null)
-                                    <div>
-                                        <dt>Valor</dt>
-                                        <dd class="mono">R$ {{ number_format($item->payment->amount_cents / 100, 2, ',', '.') }}</dd>
-                                    </div>
-                                @endif
-                                @if ($item->payment->note)
-                                    <div class="ledger-dl-full">
-                                        <dt>Observação</dt>
-                                        <dd>{{ $item->payment->note }}</dd>
-                                    </div>
-                                @endif
-                            @endif
-                        </dl>
-                        <div class="ledger-card-actions no-print">
-                            @if ($item->payment)
-                                <button type="button"
-                                    class="btn btn-secondary btn-sm"
-                                    @click="$dispatch('dia20-confirm', {
-                                        title: 'Desfazer pagamento',
-                                        message: 'O registro de pagamento de {{ $item->obligation->kind->label() }} (competência {{ $item->obligation->competence }}) será removido. A obrigação voltará a ficar em aberto.',
-                                        confirmLabel: 'Desfazer pagamento',
-                                        cancelLabel: 'Cancelar',
-                                        danger: false,
-                                        action: '{{ route('payments.destroy', ['business' => $business, 'payment' => $item->payment]) }}',
-                                        method: 'DELETE',
-                                        fields: {},
-                                        trigger: $el
-                                    })">
-                                    Desfazer pagamento
-                                </button>
-                            @else
-                                <button type="button"
-                                    class="btn btn-sm"
-                                    @click="$dispatch('dia20-pay', {
-                                        action: '{{ route('payments.store', ['business' => $business]) }}',
-                                        kind: '{{ $item->obligation->kind->value }}',
-                                        competence: '{{ $item->obligation->competence }}',
-                                        label: '{{ $item->obligation->kind->label() }} — {{ $item->obligation->competence }}',
-                                        paidOn: '{{ $now->format('Y-m-d') }}',
-                                        trigger: $el
-                                    })">
-                                    Marcar como pago
-                                </button>
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
+        <div class="card lateral animar d1">
+            <h2>Lembretes</h2>
+            <p class="sub">Por e-mail, sempre antes do vencimento.</p>
+
+            @php
+                $date3d = $effectiveCarbon ? $effectiveCarbon->subDays(3)->format('j').' de '.strtolower(MeiReference::monthName((int) $effectiveCarbon->subDays(3)->format('n'))) : 'dia 17';
+                $date0d = $effectiveCarbon ? $effectiveCarbon->format('j').' de '.strtolower(MeiReference::monthName((int) $effectiveCarbon->format('n'))) : 'dia 20';
+                $date7d = $effectiveCarbon ? $effectiveCarbon->subDays(7)->format('j').' de '.strtolower(MeiReference::monthName((int) $effectiveCarbon->subDays(7)->format('n'))) : 'dia 13';
+            @endphp
+
+            <form method="POST" action="{{ route('preferences.update', $business) }}" style="margin:0;">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="remind_3d" value="{{ $preferences->remind_3d ? '0' : '1' }}">
+                <div class="lembrete">
+                    <div>
+                        <div class="o-que">3 dias antes</div>
+                        <div class="quando">{{ $date3d }}, por e-mail</div>
+                    </div>
+                    <button class="interruptor" type="submit" aria-pressed="{{ $preferences->remind_3d ? 'true' : 'false' }}" aria-label="Lembrete 3 dias antes"></button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ route('preferences.update', $business) }}" style="margin:0;">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="remind_on_day" value="{{ $preferences->remind_on_day ? '0' : '1' }}">
+                <div class="lembrete">
+                    <div>
+                        <div class="o-que">No dia do vencimento</div>
+                        <div class="quando">{{ $date0d }}, por e-mail</div>
+                    </div>
+                    <button class="interruptor" type="submit" aria-pressed="{{ $preferences->remind_on_day ? 'true' : 'false' }}" aria-label="Lembrete no dia do vencimento"></button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ route('preferences.update', $business) }}" style="margin:0;">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="remind_7d" value="{{ $preferences->remind_7d ? '0' : '1' }}">
+                <div class="lembrete">
+                    <div>
+                        <div class="o-que">7 dias antes <span class="muted">(opcional)</span></div>
+                        <div class="quando">{{ $date7d }}, por e-mail</div>
+                    </div>
+                    <button class="interruptor" type="submit" aria-pressed="{{ $preferences->remind_7d ? 'true' : 'false' }}" aria-label="Lembrete 7 dias antes"></button>
+                </div>
+            </form>
+
+            <p class="nota">Mude tudo em <a href="{{ route('account.show') }}">Conta → Lembretes</a>.</p>
+            <div style="margin-top:18px;">
+                <a class="link-mes" href="{{ route('year.show', ['year' => $year]) }}">← Ver o ano todo</a>
             </div>
+        </div>
+    </div>
+
+    @if ($dasnPresenter)
+        <div class="dasn mt-20 animar d2">
+            <span class="rot">DASN-SIMEI</span>
+            <p>
+                Declaração anual (ano-calendário {{ $dasnPresenter->obligation->competence }}): prazo oficial em <b>31 de maio</b>.
+                <x-info-popover label="Confirmar o prazo da DASN">
+                    {{ MeiReference::dasnConfirmPopover() }}
+                </x-info-popover>
+            </p>
+            <x-stamp :status="$dasnPresenter->status" />
+            <a class="link-mes" href="{{ route('dasn.show', ['business' => $business, 'year' => $year]) }}">Abrir DASN →</a>
         </div>
     @endif
-</div>
-
-<div class="print-footer">
-    O Dia 20 não substitui o PGMEI nem um contador. Confira sempre no portal oficial. · Gerado em {{ $now->format('d/m/Y H:i') }}
 </div>
 @endsection

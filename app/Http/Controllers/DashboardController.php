@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Obligations\ObligationStatus;
+use App\Domain\Obligations\MeiReference;
+use App\Domain\Obligations\ObligationKind;
 use App\Domain\Revenue\RevenueLimit;
 use App\Models\Business;
 use App\Models\Payment;
+use App\Models\ReminderPreference;
 use App\Models\User;
 use App\Support\ObligationPresenter;
 use Carbon\CarbonImmutable;
@@ -35,18 +37,28 @@ class DashboardController extends Controller
         abort_unless($year >= 2000 && $year <= 2100, 404);
 
         $presenters = $this->presentersForYear($business, $year);
-        $byMonth = [];
+        $dasRows = [];
+        $dasnPresenter = null;
+        $counts = [
+            'paid' => 0,
+            'overdue' => 0,
+            'due_soon' => 0,
+            'open' => 0,
+        ];
+
         foreach ($presenters as $presenter) {
+            if ($presenter->obligation->kind === ObligationKind::Dasn) {
+                $dasnPresenter = $presenter;
+
+                continue;
+            }
+
             $month = (int) $presenter->obligation->nominalDueDate->format('n');
-            $byMonth[$month][] = $presenter;
+            $dasRows[$month] = $presenter;
+            $counts[$presenter->status->value]++;
         }
 
         $now = CarbonImmutable::now('America/Sao_Paulo');
-        $upcoming = array_values(array_filter($presenters, function (ObligationPresenter $p) {
-            return $p->status === ObligationStatus::DueSoon
-                || $p->status === ObligationStatus::Overdue;
-        }));
-
         $revenueTotal = (int) $business->revenues()->whereYear('received_on', $year)->sum('amount_cents');
         $revenueSummary = null;
         if ($revenueTotal > 0) {
@@ -62,8 +74,10 @@ class DashboardController extends Controller
         return view('year', [
             'business' => $business,
             'year' => $year,
-            'byMonth' => $byMonth,
-            'upcoming' => $upcoming,
+            'dasRows' => $dasRows,
+            'dasnPresenter' => $dasnPresenter,
+            'counts' => $counts,
+            'guideCents' => MeiReference::dasAmountCents($business->activity),
             'now' => $now,
             'revenueSummary' => $revenueSummary,
         ]);
@@ -84,13 +98,49 @@ class DashboardController extends Controller
             return (int) $p->obligation->nominalDueDate->format('n') === $month;
         }));
 
+        $dasPresenter = null;
+        $dasnPresenter = null;
+        foreach ($monthPresenters as $p) {
+            if ($p->obligation->kind === ObligationKind::Das) {
+                $dasPresenter = $p;
+            } else {
+                $dasnPresenter = $p;
+            }
+        }
+
+        $preferences = $business->reminderPreference ?? ReminderPreference::create([
+            'business_id' => $business->id,
+            'remind_7d' => true,
+            'remind_3d' => true,
+            'remind_on_day' => true,
+            'remind_dasn' => true,
+            'has_employee' => false,
+            'remind_esocial' => true,
+        ]);
+
+        $prevMonth = $month === 1 ? 12 : $month - 1;
+        $prevYear = $month === 1 ? $year - 1 : $year;
+        $nextMonth = $month === 12 ? 1 : $month + 1;
+        $nextYear = $month === 12 ? $year + 1 : $year;
+
         $now = CarbonImmutable::now('America/Sao_Paulo');
 
         return view('month', [
             'business' => $business,
             'year' => $year,
             'month' => $month,
+            'monthName' => MeiReference::monthName($month),
             'obligations' => $monthPresenters,
+            'dasPresenter' => $dasPresenter,
+            'dasnPresenter' => $dasnPresenter,
+            'preferences' => $preferences,
+            'guideCents' => MeiReference::dasAmountCents($business->activity),
+            'prevYear' => $prevYear,
+            'prevMonth' => $prevMonth,
+            'prevMonthName' => MeiReference::monthName($prevMonth),
+            'nextYear' => $nextYear,
+            'nextMonth' => $nextMonth,
+            'nextMonthName' => MeiReference::monthName($nextMonth),
             'now' => $now,
         ]);
     }

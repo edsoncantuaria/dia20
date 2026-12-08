@@ -63,12 +63,16 @@ async function waitForServer(url, tries = 60) {
 }
 
 async function assertNoBadText(page, label) {
-  const body = await page.content();
-  const bad = ['lorem ipsum', 'undefined', 'NaN', '[object Object]'];
-  const lower = body.toLowerCase();
-  for (const token of bad) {
-    if (lower.includes(token.toLowerCase())) {
-      throw new Error(`Texto inválido "${token}" encontrado em ${label}`);
+  const text = await page.evaluate(() => document.body.innerText || '');
+  const checks = [
+    { label: 'lorem ipsum', re: /lorem ipsum/i },
+    { label: 'undefined', re: /\bundefined\b/ },
+    { label: 'NaN', re: /\bNaN\b/ },
+    { label: '[object Object]', re: /\[object Object\]/ },
+  ];
+  for (const check of checks) {
+    if (check.re.test(text)) {
+      throw new Error(`Texto inválido "${check.label}" encontrado em ${label}`);
     }
   }
 }
@@ -110,42 +114,39 @@ async function main() {
       await page.evaluate((t) => { try { localStorage.setItem('dia20-theme', t); } catch {} }, theme);
     }
 
-    console.log('Capturando landing...');
+    console.log('Capturando landing e telas públicas...');
     await page.goto(baseURL, { waitUntil: 'networkidle' });
     await setTheme('light');
     await page.goto(baseURL, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(450);
     await snap(page, 'landing-light');
+    copyFileSync(path.join(outDir, 'landing-light.png'), path.join(outDir, 'landing-desktop.png'));
+
+    const heroPng = path.join(outDir, 'hero.png');
+    await page.screenshot({ path: heroPng, fullPage: false });
+    await sharp(heroPng).resize(1440, 900, { fit: 'cover', position: 'top' }).webp({ quality: 86 }).toFile(path.join(outDir, 'hero.webp'));
+    console.log('  ok hero.webp');
+    await sharp(heroPng).resize(1280, 640, { fit: 'cover', position: 'top' }).png().toFile(path.join(outDir, 'og.png'));
+    console.log('  ok og.png');
+    copyFileSync(path.join(outDir, 'og.png'), path.join(root, 'public', 'og.png'));
 
     await setTheme('dark');
     await page.goto(baseURL, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(450);
     await snap(page, 'landing-dark');
 
-    // hero (light, top of landing)
-    await page.evaluate(() => localStorage.setItem('dia20-theme', 'light'));
-    await page.goto(baseURL, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(400);
-    const heroPng = path.join(outDir, 'hero.png');
-    await page.screenshot({ path: heroPng, fullPage: false });
-    await assertNoBadText(page, 'hero');
-    // webp version
-    await sharp(heroPng).resize(1440, 900, { fit: 'cover', position: 'top' }).webp({ quality: 86 }).toFile(path.join(outDir, 'hero.webp'));
-    console.log('  ok hero.webp');
-
-    // OG image 1280x640
-    // take a clean crop of landing hero area
-    await sharp(heroPng).resize(1280, 640, { fit: 'cover', position: 'top' }).png().toFile(path.join(outDir, 'og.png'));
-    console.log('  ok og.png');
-    // copy to public for meta og:image local usage
-    copyFileSync(path.join(outDir, 'og.png'), path.join(root, 'public', 'og.png'));
+    // Simulador
+    await setTheme('light');
+    await page.goto(`${baseURL}/simulador`, { waitUntil: 'networkidle' });
+    await snap(page, 'simulador-light');
 
     // Auth screens
-    await setTheme('light');
     await page.goto(`${baseURL}/entrar`, { waitUntil: 'networkidle' });
     await snap(page, 'login-light');
+    copyFileSync(path.join(outDir, 'login-light.png'), path.join(outDir, 'login.png'));
     await page.goto(`${baseURL}/registro`, { waitUntil: 'networkidle' });
     await snap(page, 'registro-light');
+    copyFileSync(path.join(outDir, 'registro-light.png'), path.join(outDir, 'registro.png'));
     await page.goto(`${baseURL}/esqueci-senha`, { waitUntil: 'networkidle' });
     await snap(page, 'recuperacao-light');
 
@@ -157,96 +158,129 @@ async function main() {
     await page.goto(`${baseURL}/esqueci-senha`, { waitUntil: 'networkidle' });
     await snap(page, 'recuperacao-dark');
 
-    console.log('Capturando app autenticado...');
+    console.log('Capturando app autenticado (light)...');
+    await setTheme('light');
     await login(page);
     await snap(page, 'ano-light');
+    copyFileSync(path.join(outDir, 'ano-light.png'), path.join(outDir, 'ano.png'));
 
-    // month
-    await page.goto(`${baseURL}/ano/2026/5`, { waitUntil: 'networkidle' });
+    // Month (junho mostra o deslocamento 20 -> 22)
+    await page.goto(`${baseURL}/ano/2026/6`, { waitUntil: 'networkidle' });
     await snap(page, 'mes-light');
+    copyFileSync(path.join(outDir, 'mes-light.png'), path.join(outDir, 'mes.png'));
 
-    // modal
-    await page.goto(`${baseURL}/ano/2026`, { waitUntil: 'networkidle' });
-    const mark = page.getByRole('button', { name: 'Marcar como pago' }).first();
-    await mark.click();
+    // Modal pagamento
+    await page.goto(`${baseURL}/ano/2026/12`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Marcar como pago' }).first().click();
     await page.getByRole('dialog').waitFor();
     await snap(page, 'modal-pagamento-light');
+    copyFileSync(path.join(outDir, 'modal-pagamento-light.png'), path.join(outDir, 'modal-marcar-pago.png'));
     await page.keyboard.press('Escape');
 
-    // revenue
-    await page.goto(`${baseURL}/negocio/1/faturamento/2026`, { waitUntil: 'networkidle' }).catch(()=>{});
-    // find business id from dashboard link
-    await page.goto(`${baseURL}/ano/2026`, { waitUntil: 'networkidle' });
-    const fatLink = page.getByRole('link', { name: 'Ver faturamento' });
-    await fatLink.click();
+    // Faturamento
+    await page.locator('header.topo nav').getByRole('link', { name: 'Faturamento', exact: true }).click();
     await page.waitForLoadState('networkidle');
     await snap(page, 'faturamento-light');
+    copyFileSync(path.join(outDir, 'faturamento-light.png'), path.join(outDir, 'faturamento-desktop-light.png'));
 
-    // account
+    // Novas telas v3
+    await page.locator('header.topo nav').getByRole('link', { name: 'Financeiro', exact: true }).click();
+    await page.waitForLoadState('networkidle');
+    await snap(page, 'financeiro-light');
+
+    await page.locator('header.topo nav').getByRole('link', { name: 'DASN', exact: true }).click();
+    await page.waitForLoadState('networkidle');
+    await snap(page, 'dasn-light');
+
+    for (const [label, slug] of [
+      ['Notas fiscais', 'notas-light'],
+      ['Documentos', 'documentos-light'],
+      ['Relatórios', 'relatorios-light'],
+      ['Imposto de Renda', 'imposto-light'],
+    ]) {
+      await page.locator('#menu-mais summary').click();
+      await page.locator('#menu-mais .menu').getByRole('link', { name: new RegExp(label) }).click();
+      await page.waitForLoadState('networkidle');
+      await snap(page, slug);
+    }
+
+    // Account
     await page.goto(`${baseURL}/conta`, { waitUntil: 'networkidle' });
     await snap(page, 'conta-light');
+    copyFileSync(path.join(outDir, 'conta-light.png'), path.join(outDir, 'conta.png'));
 
-    // Dark variants
+    console.log('Capturando app autenticado (dark)...');
     await setTheme('dark');
     await page.goto(`${baseURL}/ano/2026`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(300);
     await snap(page, 'ano-dark');
 
-    await page.goto(`${baseURL}/ano/2026/5`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseURL}/ano/2026/6`, { waitUntil: 'networkidle' });
     await snap(page, 'mes-dark');
 
-    await page.goto(`${baseURL}/ano/2026`, { waitUntil: 'networkidle' });
-    const markDark = page.getByRole('button', { name: 'Marcar como pago' }).first();
-    await markDark.click();
+    await page.goto(`${baseURL}/ano/2026/12`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Marcar como pago' }).first().click();
     await page.getByRole('dialog').waitFor();
     await snap(page, 'modal-pagamento-dark');
     await page.keyboard.press('Escape');
 
-    const fatLink2 = page.getByRole('link', { name: 'Ver faturamento' });
-    await fatLink2.click();
+    await page.locator('header.topo nav').getByRole('link', { name: 'Faturamento', exact: true }).click();
     await page.waitForLoadState('networkidle');
     await snap(page, 'faturamento-dark');
+    copyFileSync(path.join(outDir, 'faturamento-dark.png'), path.join(outDir, 'faturamento-desktop-dark.png'));
 
     await page.goto(`${baseURL}/conta`, { waitUntil: 'networkidle' });
     await snap(page, 'conta-dark');
 
-    // GIF: real flow frames
+    // Mobile 390px captures
+    console.log('Capturando mobile 390px...');
+    const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'pt-BR' });
+    const mp = await mobileCtx.newPage();
+    await mp.goto(baseURL, { waitUntil: 'networkidle' });
+    await mp.evaluate(() => localStorage.setItem('dia20-theme', 'light'));
+    await mp.goto(baseURL, { waitUntil: 'networkidle' });
+    await mp.waitForTimeout(450);
+    await snap(mp, 'landing-mobile');
+    await login(mp);
+    await snap(mp, 'ano-mobile');
+    await mp.locator('header.topo nav').getByRole('link', { name: 'Faturamento', exact: true }).click();
+    await mp.waitForLoadState('networkidle');
+    await snap(mp, 'faturamento-mobile-light');
+    await mobileCtx.close();
+
+    // GIF: fluxo v3 real
     console.log('Gerando frames do GIF...');
     const framesDir = path.join(tmpDir, 'gif');
     mkdirSync(framesDir, { recursive: true });
     const gifContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, locale: 'pt-BR', reducedMotion: 'reduce' });
     const gp = await gifContext.newPage();
     await gp.goto(baseURL, { waitUntil: 'networkidle' });
-    await gp.waitForTimeout(500);
+    await gp.waitForTimeout(300);
     await gp.screenshot({ path: path.join(framesDir, '01.png') });
 
     await gp.goto(`${baseURL}/entrar`, { waitUntil: 'networkidle' });
-    await gp.screenshot({ path: path.join(framesDir, '02.png') });
     await gp.getByLabel('E-mail').fill('demo@dia20.example');
     await gp.getByLabel('Senha').fill('senha-demo-1234');
-    await gp.screenshot({ path: path.join(framesDir, '03.png') });
+    await gp.screenshot({ path: path.join(framesDir, '02.png') });
     await gp.getByRole('button', { name: 'Entrar' }).click();
     await gp.waitForURL(/\/ano\/\d{4}/);
     await gp.waitForLoadState('networkidle');
-    await gp.waitForTimeout(400);
+    await gp.screenshot({ path: path.join(framesDir, '03.png') });
+
+    await gp.goto(`${baseURL}/ano/2026/6`, { waitUntil: 'networkidle' });
     await gp.screenshot({ path: path.join(framesDir, '04.png') });
 
-    await gp.goto(`${baseURL}/ano/2026/5`, { waitUntil: 'networkidle' });
-    await gp.waitForTimeout(300);
+    await gp.locator('header.topo nav').getByRole('link', { name: 'Faturamento', exact: true }).click();
+    await gp.waitForLoadState('networkidle');
     await gp.screenshot({ path: path.join(framesDir, '05.png') });
 
-    await gp.goto(`${baseURL}/ano/2026`, { waitUntil: 'networkidle' });
-    const mark2 = gp.getByRole('button', { name: 'Marcar como pago' }).first();
-    await mark2.click();
-    await gp.getByRole('dialog').waitFor();
-    await gp.waitForTimeout(300);
-    await gp.screenshot({ path: path.join(framesDir, '06.png') });
-    await gp.keyboard.press('Escape');
-
-    const fat = gp.getByRole('link', { name: 'Ver faturamento' });
-    await fat.click();
+    await gp.locator('header.topo nav').getByRole('link', { name: 'Financeiro', exact: true }).click();
     await gp.waitForLoadState('networkidle');
-    await gp.waitForTimeout(300);
+    await gp.screenshot({ path: path.join(framesDir, '06.png') });
+
+    await gp.locator('#menu-mais summary').click();
+    await gp.locator('#menu-mais .menu').getByRole('link', { name: /Imposto de Renda/ }).click();
+    await gp.waitForLoadState('networkidle');
     await gp.screenshot({ path: path.join(framesDir, '07.png') });
 
     await gifContext.close();
@@ -256,12 +290,13 @@ async function main() {
     console.log('Montando GIF...');
     const palette = path.join(tmpDir, 'palette.png');
     const gifOut = path.join(assetsDir, 'preview.gif');
-    await sh('/usr/bin/ffmpeg', ['-y', '-framerate', '1.2', '-i', path.join(framesDir, '%02d.png'), '-vf', 'fps=2,scale=960:-1:flags=lanczos,palettegen=stats_mode=diff', palette]);
-    await sh('/usr/bin/ffmpeg', ['-y', '-framerate', '1.2', '-i', path.join(framesDir, '%02d.png'), '-i', palette, '-lavfi', 'fps=2,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle', '-loop', '0', gifOut]);
+    await sh('/usr/bin/ffmpeg', ['-y', '-framerate', '1.0', '-i', path.join(framesDir, '%02d.png'), '-vf', 'fps=2,scale=960:-1:flags=lanczos,palettegen=stats_mode=diff', palette]);
+    await sh('/usr/bin/ffmpeg', ['-y', '-framerate', '1.0', '-i', path.join(framesDir, '%02d.png'), '-i', palette, '-lavfi', 'fps=2,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle', '-loop', '0', gifOut]);
     console.log(`  ok ${gifOut}`);
-
   } finally {
     server.kill('SIGTERM');
+    if (existsSync(dbPath)) rmSync(dbPath);
+    if (existsSync(tmpDir)) rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 

@@ -3,41 +3,12 @@ import AxeBuilder from '@axe-core/playwright';
 
 const viewports = [
   { name: '360', width: 360, height: 800 },
+  { name: '390', width: 390, height: 844 },
   { name: '768', width: 768, height: 1024 },
   { name: '1440', width: 1440, height: 900 },
 ] as const;
 
-function parseColor(value: string): [number, number, number, number] {
-  const m = value.match(/rgba?\(([^)]+)\)/);
-  if (!m) return [0, 0, 0, 1];
-  const parts = m[1].split(',').map((p) => p.trim());
-  const [r, g, b, a] = [Number(parts[0]), Number(parts[1]), Number(parts[2]), parts[3] === undefined ? 1 : Number(parts[3])];
-  return [r, g, b, isNaN(a) ? 1 : a];
-}
-function srgbToLin(c: number) {
-  const v = c / 255;
-  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-}
-function luminance([r, g, b]: [number, number, number, number]) {
-  return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
-}
-function composite(fg: [number, number, number, number], bg: [number, number, number, number]): [number, number, number, number] {
-  const a = fg[3] + bg[3] * (1 - fg[3]);
-  if (a === 0) return [0, 0, 0, 0];
-  const r = (fg[0] * fg[3] + bg[0] * bg[3] * (1 - fg[3])) / a;
-  const g = (fg[1] * fg[3] + bg[1] * bg[3] * (1 - fg[3])) / a;
-  const b = (fg[2] * fg[3] + bg[2] * bg[3] * (1 - fg[3])) / a;
-  return [r, g, b, a];
-}
-function contrastRatio(fg: [number, number, number, number], bg: [number, number, number, number]) {
-  const L1 = luminance(composite(fg, bg));
-  const L2 = luminance(bg[3] < 1 ? composite(bg, [255, 255, 255, 1]) : bg);
-  const lighter = Math.max(L1, L2);
-  const darker = Math.min(L1, L2);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
-test.describe('landing de venda', () => {
+test.describe('landing v3 Só o dia 20', () => {
   for (const vp of viewports) {
     test(`sem overflow horizontal em ${vp.name}px`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -71,21 +42,21 @@ test.describe('landing de venda', () => {
         const p = m[1].split(',').map((x) => parseFloat(x.trim()));
         return [p[0], p[1], p[2], p[3] ?? 1];
       }
-      function lum([r,g,b]: number[]) {
-        const f = (c: number) => { const v = c/255; return v <= 0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
-        return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);
+      function lum([r, g, b]: number[]) {
+        const f = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
       }
       function comp(fg: number[], bg: number[]) {
-        const a = fg[3] + bg[3]*(1-fg[3]);
-        if (a===0) return [0,0,0,0];
-        return [(fg[0]*fg[3]+bg[0]*bg[3]*(1-fg[3]))/a,(fg[1]*fg[3]+bg[1]*bg[3]*(1-fg[3]))/a,(fg[2]*fg[3]+bg[2]*bg[3]*(1-fg[3]))/a,a];
+        const a = fg[3] + bg[3] * (1 - fg[3]);
+        if (a === 0) return [0, 0, 0, 0];
+        return [(fg[0] * fg[3] + bg[0] * bg[3] * (1 - fg[3])) / a, (fg[1] * fg[3] + bg[1] * bg[3] * (1 - fg[3])) / a, (fg[2] * fg[3] + bg[2] * bg[3] * (1 - fg[3])) / a, a];
       }
       function ratio(fg: number[], bg: number[]) {
-        const L1 = lum(comp(fg,bg));
-        const bgOpaque = bg[3] < 1 ? comp(bg,[255,255,255,1]) : bg;
+        const L1 = lum(comp(fg, bg));
+        const bgOpaque = bg[3] < 1 ? comp(bg, [255, 255, 255, 1]) : bg;
         const L2 = lum(bgOpaque);
-        const lighter = Math.max(L1,L2); const darker = Math.min(L1,L2);
-        return (lighter+0.05)/(darker+0.05);
+        const lighter = Math.max(L1, L2); const darker = Math.min(L1, L2);
+        return (lighter + 0.05) / (darker + 0.05);
       }
       function effectiveBg(el: Element): number[] {
         let cur: Element | null = el;
@@ -94,7 +65,7 @@ test.describe('landing de venda', () => {
           if (bg[3] > 0.01) return bg;
           cur = cur.parentElement;
         }
-        return [255,255,255,1];
+        return [255, 255, 255, 1];
       }
       const nodes = Array.from(document.querySelectorAll('a, button, [role="button"]'));
       const bad: any[] = [];
@@ -108,7 +79,6 @@ test.describe('landing de venda', () => {
         const fg = parse(style.color);
         const bg = effectiveBg(el);
         const r = ratio(fg, bg);
-        // 4.5:1 for normal text, 3:1 for large/bold-ish big
         const fontSize = parseFloat(style.fontSize) || 16;
         const fontWeight = parseInt(style.fontWeight || '400', 10) || 400;
         const large = fontSize >= 18 || (fontSize >= 14 && fontWeight >= 700);
@@ -120,37 +90,40 @@ test.describe('landing de venda', () => {
     expect(failures, `Contraste insuficiente: ${JSON.stringify(failures, null, 2)}`).toEqual([]);
   });
 
-  test('com reduced-motion nada anima e a assinatura não ganha classe de animação', async ({ page }) => {
+  test('com reduced-motion nada anima e transições ficam desligadas', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await page.locator('[data-signature="calendar"]').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    const animated = await page.locator('[data-signature="calendar"].is-animated').count();
-    expect(animated).toBe(0);
-    const barAnimated = await page.locator('[data-signature-bar].is-animated').count();
-    expect(barAnimated).toBe(0);
-    const stampOpacity = await page.locator('[data-demo-stamp]').first().evaluate((el) => getComputedStyle(el).opacity);
-    expect(Number(stampOpacity)).toBeGreaterThan(0.9);
-    const transition = await page.locator('.reveal-on-scroll').first().evaluate((el) => getComputedStyle(el).transitionDuration);
-    // transitionDuration can be "0s" or "0s, 0s"
+    const animName = await page.locator('.animar').first().evaluate((el) => getComputedStyle(el).animationName);
+    expect(animName).toBe('none');
+    const transition = await page.locator('.btn').first().evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(transition.split(',').every((p) => p.trim() === '0s')).toBe(true);
   });
 
-  test('sem reduced-motion a assinatura anima ao entrar na viewport', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  test('popovers ⓘ abrem ao clicar e fecham com Esc ou clique fora', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    const sig = page.locator('[data-signature="calendar"]');
-    await sig.scrollIntoViewIfNeeded();
-    await expect(sig).toHaveClass(/is-animated/, { timeout: 3000 });
-    const bar = page.locator('[data-signature-bar]');
-    await expect(bar).toHaveClass(/is-animated/, { timeout: 3000 });
+
+    const btn = page.locator('.info-btn').first();
+    const pop = page.locator('.popover').first();
+    await expect(pop).toBeHidden();
+    await btn.click();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await expect(pop).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(pop).toBeHidden();
   });
 
-  test('links e CTAs resolvem', async ({ page, request }) => {
+  test('links e CTAs resolvem e não há afirmação de prorrogação da DASN', async ({ page, request }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
+
+    const content = await page.content();
+    expect(content).not.toMatch(/1º de junho|1o de junho|primeiro de junho/i);
+
     const hrefs = await page.evaluate(() => {
       return Array.from(document.querySelectorAll('a[href]'))
         .map((a) => (a as HTMLAnchorElement).getAttribute('href') || '')

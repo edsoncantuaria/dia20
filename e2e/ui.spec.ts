@@ -3,6 +3,7 @@ import { viewports, setTheme, assertNoHorizontalOverflow, runAxeStrict, loginAsD
 
 const pages = [
   { name: 'landing', path: '/', public: true },
+  { name: 'simulador', path: '/simulador', public: true },
   { name: 'login', path: '/entrar', public: true },
   { name: 'registro', path: '/registro', public: true },
   { name: 'recuperacao', path: '/esqueci-senha', public: true },
@@ -23,23 +24,24 @@ for (const theme of ['light', 'dark'] as const) {
         });
       }
 
-      test('ano sem overflow e sem violações axe', async ({ page }) => {
+      test('ano sem grade de calendário, sem overflow e sem violações axe', async ({ page }) => {
         await setTheme(page, theme);
         await loginAsDemo(page);
         await page.waitForLoadState('networkidle');
         await assertNoHorizontalOverflow(page);
         await runAxeStrict(page, `ano ${theme} ${vp.name}`);
         await expect(page.getByRole('heading', { name: /Ano \d{4}/ })).toBeVisible();
+        expect(await page.locator('.cal-grid, .mini-cal').count()).toBe(0);
       });
 
       test('mês sem overflow e sem violações axe', async ({ page }) => {
         await setTheme(page, theme);
         await loginAsDemo(page);
-        await page.goto('/ano/2026/5');
+        await page.goto('/ano/2026/6');
         await page.waitForLoadState('networkidle');
         await assertNoHorizontalOverflow(page);
         await runAxeStrict(page, `mês ${theme} ${vp.name}`);
-        await expect(page.getByRole('heading', { name: /Maio de 2026/ })).toBeVisible();
+        await expect(page.getByRole('heading', { name: /Junho de 2026/ })).toBeVisible();
       });
 
       test('conta sem overflow e sem violações axe', async ({ page }) => {
@@ -55,7 +57,7 @@ for (const theme of ['light', 'dark'] as const) {
       test('modal aberto sem violações axe', async ({ page }) => {
         await setTheme(page, theme);
         await loginAsDemo(page);
-        await page.goto('/ano/2026');
+        await page.goto('/ano/2026/12');
         await page.waitForLoadState('networkidle');
         const mark = page.getByRole('button', { name: 'Marcar como pago' }).first();
         await expect(mark).toBeVisible();

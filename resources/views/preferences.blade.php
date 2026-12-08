@@ -1,52 +1,77 @@
-@extends('layouts.app')
+@extends('layouts.app', ['title' => 'Lembretes'])
 
 @section('content')
-<div class="page-header">
-    <div>
-        <p class="page-kicker">Lembretes</p>
-        <h1 class="page-title">Quando avisar</h1>
-        <p class="page-subtitle">{{ $business->name }} <span class="muted">·</span> <span class="mono" style="font-size:0.875em;">{{ $business->maskedCnpj() }}</span></p>
-    </div>
-</div>
+@php
+    use App\Domain\Obligations\MeiReference;
+@endphp
 
-<div class="card card-pad" style="max-width:720px;">
-    <h2 class="section-title" style="margin-bottom:0.25rem;">Preferências de e-mail</h2>
-    <p class="section-sub" style="margin-bottom:1.25rem;">Escolha quando receber lembrete sobre obrigações próximas. Os e-mails são enviados pelo Dia 20 conforme sua configuração.</p>
+<div class="wrap">
+    <section class="pagina animar">
+        <p class="eyebrow">Lembretes · {{ $business->name }}</p>
+        <h1>Lembretes por e-mail.</h1>
+        <p class="lead">Escolha quando o Dia 20 avisa antes dos vencimentos.</p>
+    </section>
 
-    <form method="POST" action="{{ route('preferences.update', ['business' => $business]) }}">
-        @csrf
-        @method('PUT')
+    <div class="card animar d1">
+        <form method="POST" action="{{ route('preferences.update', $business) }}">
+            @csrf
+            @method('PUT')
 
-        <fieldset style="border:0;padding:0;margin:0;min-width:0;">
-            <legend class="sr-only">Quando receber lembretes</legend>
-            <div class="check-list">
-                <label class="check-row">
-                    <input type="checkbox" name="remind_7d" value="1" @checked(old('remind_7d', $preferences->remind_7d))>
-                    <span class="check-row-body">
-                        <span class="check-row-title">7 dias antes</span>
-                        <span class="check-row-desc">Uma semana antes do vencimento.</span>
-                    </span>
-                </label>
-                <label class="check-row">
-                    <input type="checkbox" name="remind_3d" value="1" @checked(old('remind_3d', $preferences->remind_3d))>
-                    <span class="check-row-body">
-                        <span class="check-row-title">3 dias antes</span>
-                        <span class="check-row-desc">Poucos dias antes, para dar tempo de pagar.</span>
-                    </span>
-                </label>
-                <label class="check-row">
-                    <input type="checkbox" name="remind_on_day" value="1" @checked(old('remind_on_day', $preferences->remind_on_day))>
-                    <span class="check-row-body">
-                        <span class="check-row-title">No dia do vencimento</span>
-                        <span class="check-row-desc">No próprio dia 20 (ou na data nominal da obrigação).</span>
-                    </span>
-                </label>
+            <div class="lembrete">
+                <div>
+                    <div class="o-que">3 dias antes do DAS</div>
+                    <div class="quando">Um aviso por mês, no dia 17</div>
+                </div>
+                <input type="hidden" name="remind_3d" value="0">
+                <input type="checkbox" name="remind_3d" value="1" @checked($preferences->remind_3d) style="margin-left:auto; width:20px; height:20px; accent-color:var(--accent);" aria-label="Lembrete 3 dias antes do DAS">
             </div>
-        </fieldset>
 
-        <div style="margin-top:1.5rem;">
-            <button type="submit" class="btn">Salvar preferências</button>
-        </div>
-    </form>
+            <div class="lembrete">
+                <div>
+                    <div class="o-que">No dia do vencimento</div>
+                    <div class="quando">Dia 20, ou o dia útil para onde ele foi</div>
+                </div>
+                <input type="hidden" name="remind_on_day" value="0">
+                <input type="checkbox" name="remind_on_day" value="1" @checked($preferences->remind_on_day) style="margin-left:auto; width:20px; height:20px; accent-color:var(--accent);" aria-label="Lembrete no dia do vencimento">
+            </div>
+
+            <div class="lembrete">
+                <div>
+                    <div class="o-que">7 dias antes do DAS <span class="muted">(opcional)</span></div>
+                    <div class="quando">Um aviso por mês, no dia 13</div>
+                </div>
+                <input type="hidden" name="remind_7d" value="0">
+                <input type="checkbox" name="remind_7d" value="1" @checked($preferences->remind_7d) style="margin-left:auto; width:20px; height:20px; accent-color:var(--accent);" aria-label="Lembrete 7 dias antes do DAS">
+            </div>
+
+            <div class="lembrete">
+                <div>
+                    <div class="o-que">Lembretes da DASN</div>
+                    <div class="quando">
+                        Antes do prazo oficial de 31 de maio
+                        <x-info-popover label="Confirmar o prazo da DASN">
+                            {{ MeiReference::dasnConfirmPopover() }}
+                        </x-info-popover>
+                    </div>
+                </div>
+                <input type="hidden" name="remind_dasn" value="0">
+                <input type="checkbox" name="remind_dasn" value="1" @checked($preferences->remind_dasn) style="margin-left:auto; width:20px; height:20px; accent-color:var(--accent);" aria-label="Lembretes da DASN">
+            </div>
+
+            <div class="lembrete">
+                <div>
+                    <div class="o-que">Tenho empregado (eSocial dia 7)</div>
+                    <div class="quando">Ativa lembrete mensal da folha do empregado</div>
+                </div>
+                <input type="hidden" name="has_employee" value="0">
+                <input type="checkbox" name="has_employee" value="1" @checked($preferences->has_employee) style="margin-left:auto; width:20px; height:20px; accent-color:var(--accent);" aria-label="Tenho empregado">
+            </div>
+
+            <div class="dados-acoes">
+                <button class="btn" type="submit">Salvar preferências</button>
+                <a class="btn-mini" href="{{ route('account.show') }}">Voltar para Conta</a>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection
