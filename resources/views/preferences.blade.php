@@ -60,11 +60,11 @@
 
             <div class="lembrete">
                 <div>
-                    <div class="o-que">Tenho empregado (eSocial dia 7)</div>
+                    <div class="o-que">Empregado contratado (eSocial dia 7)</div>
                     <div class="quando">Ativa lembrete mensal da folha do empregado</div>
                 </div>
                 <input type="hidden" name="has_employee" value="0">
-                <input type="checkbox" name="has_employee" value="1" @checked($preferences->has_employee) style="margin-left:auto; width:20px; height:20px; accent-color:var(--accent);" aria-label="Tenho empregado">
+                <input type="checkbox" name="has_employee" value="1" @checked($preferences->has_employee) style="margin-left:auto; width:20px; height:20px; accent-color:var(--accent);" aria-label="Empregado contratado">
             </div>
 
             <div class="dados-acoes">

@@ -67,7 +67,7 @@ test('fluxo completo de recuperação de senha lendo o link do log', async ({ pa
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('button', { name: 'Enviar link' }).click();
 
-  await expect(page.getByRole('status').first()).toContainText('Enviamos o link de redefinição de senha');
+  await expect(page.getByRole('status').first()).toContainText('Link de redefinição de senha enviado');
 
   // Read the reset link from log
   const log = fs.readFileSync(logPath, 'utf-8');

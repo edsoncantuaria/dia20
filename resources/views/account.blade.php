@@ -124,10 +124,10 @@
                     <input type="hidden" name="has_employee" value="{{ $preferences->has_employee ? '0' : '1' }}">
                     <div class="lembrete">
                         <div>
-                            <div class="o-que">Tenho empregado</div>
+                            <div class="o-que">Empregado contratado</div>
                             <div class="quando">Liga também o lembrete do eSocial, todo dia 7</div>
                         </div>
-                        <button class="interruptor" type="submit" id="tem-empregado" aria-pressed="{{ $preferences->has_employee ? 'true' : 'false' }}" aria-label="Tenho empregado"></button>
+                        <button class="interruptor" type="submit" id="tem-empregado" aria-pressed="{{ $preferences->has_employee ? 'true' : 'false' }}" aria-label="Empregado contratado"></button>
                     </div>
                 </form>
 

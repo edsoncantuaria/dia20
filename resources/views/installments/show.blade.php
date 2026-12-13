@@ -169,7 +169,7 @@
                 <p class="muted" style="font-size:14px; margin-bottom:12px;">Só entram no parcelamento os débitos declarados via DASN.</p>
 
                 @if (count($dasnStatusByYear) === 0)
-                    <p class="muted" style="font-size:15px;">Quando houver DAS em atraso, mostramos aqui se a DASN de cada ano está registrada como enviada no app.</p>
+                    <p class="muted" style="font-size:15px;">Quando houver DAS em atraso, esta página mostra se a DASN de cada ano está registrada como enviada no app.</p>
                 @else
                     <ul class="check">
                         @foreach ($dasnStatusByYear as $dasnInfo)

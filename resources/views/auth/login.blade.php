@@ -17,7 +17,7 @@
         <div class="campo">
             <label for="password">
                 Senha
-                <a href="{{ route('password.request') }}">esqueci a senha</a>
+                <a href="{{ route('password.request') }}">Recuperar senha</a>
             </label>
             <input id="password" name="password" type="password" required autocomplete="current-password">
             @error('password') <p class="field-error">{{ $message }}</p> @enderror

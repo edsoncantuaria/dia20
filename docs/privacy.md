@@ -7,10 +7,10 @@ O Dia 20 armazena localmente (no banco configurado) os dados necessários para o
 - **Consulta de CNPJ (opcional)**: ao clicar em "Buscar CNPJ" no cadastro, o CNPJ informado é enviado à API configurada em `DIA20_CNPJ_API_URL` (por padrão BrasilAPI). A consulta é autenticada, limitada por taxa e cacheada. Não há envio automático.
 - **Lembretes por e-mail**: quando configurado um mailer real, o app envia e-mails de lembrete para o endereço da conta.
 
-## O que não fazemos
+## O que não é feito
 
-- Não vendemos nem compartilhamos dados.
-- Não usamos rastreador de terceiros na aplicação.
-- Não coletamos dados além do que o usuário informa.
+- Dados não são vendidos nem compartilhados.
+- Nenhum rastreador de terceiros é usado na aplicação.
+- Nenhum dado além do informado pelo usuário é coletado.
 
 Para excluir os dados, use "Excluir conta" na tela de conta (remove conta e dados associados) ou apague o banco no ambiente local.
