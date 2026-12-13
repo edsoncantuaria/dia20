@@ -38,17 +38,12 @@
 
         <div class="campo">
             <label for="activity">Atividade <span aria-hidden="true">*</span></label>
-            <select id="activity" name="activity" required>
-                <option value="">Selecione</option>
-                <option value="comercio_industria" @selected(old('activity') === 'comercio_industria')>Comércio ou indústria</option>
-                <option value="servicos" @selected(old('activity') === 'servicos')>Serviços</option>
-                <option value="ambos" @selected(old('activity') === 'ambos')>Comércio/indústria e serviços</option>
-            </select>
+            <x-combobox id="activity" name="activity" label="Atividade" :value="old('activity', '')" :options="['' => 'Selecione', 'comercio_industria' => 'Comércio ou indústria', 'servicos' => 'Serviços', 'ambos' => 'Comércio/indústria e serviços']" required />
             <p class="field-hint">Informação só de referência. O Dia 20 não calcula imposto.</p>
             @error('activity') <p class="field-error">{{ $message }}</p> @enderror
         </div>
 
-        <button type="submit" class="btn btn-block">Salvar e ver meus prazos</button>
+        <button type="submit" class="btn btn-block">Salvar e ver prazos</button>
     </form>
 </div>
 @endsection

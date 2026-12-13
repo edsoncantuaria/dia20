@@ -66,7 +66,8 @@ test.describe('interações v3 (financeiro, simulador, imposto)', () => {
     await page.waitForLoadState('networkidle');
 
     await expect(page.locator('.valor-parc')).toContainText('R$ 469,61');
-    await page.locator('#sim-parcelas').selectOption('24');
+    await page.locator('#sim-parcelas').click();
+    await page.getByRole('option', { name: '24x' }).click();
     await expect(page.locator('.valor-parc')).toContainText('R$ 261,07');
   });
 

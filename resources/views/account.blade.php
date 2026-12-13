@@ -50,11 +50,7 @@
                 </div>
                 <div class="campo">
                     <label for="biz_activity">Atividade</label>
-                    <select id="biz_activity" name="activity" required>
-                        <option value="comercio_industria" @selected(old('activity', $business->activity) === 'comercio_industria')>Comércio ou indústria</option>
-                        <option value="servicos" @selected(old('activity', $business->activity) === 'servicos')>Serviços</option>
-                        <option value="ambos" @selected(old('activity', $business->activity) === 'ambos')>Comércio e serviços</option>
-                    </select>
+                    <x-combobox id="biz_activity" name="activity" label="Atividade" :value="old('activity', $business->activity)" :options="['comercio_industria' => 'Comércio ou indústria', 'servicos' => 'Serviços', 'ambos' => 'Comércio e serviços']" required />
                 </div>
                 <button class="btn" type="submit">Salvar dados do negócio</button>
             </form>
@@ -192,7 +188,7 @@
         <h2>Excluir a conta</h2>
         <p class="sub">Apaga tudo — não dá para desfazer.</p>
 
-        <button x-show="etapa === 0" class="btn-mini btn-perigo" type="button" @click="etapa = 1">Excluir minha conta</button>
+        <button x-show="etapa === 0" class="btn-mini btn-perigo" type="button" @click="etapa = 1">Excluir conta</button>
 
         <form x-show="etapa === 1" x-cloak method="POST" action="{{ route('account.destroy') }}" style="max-width:420px; margin-top:14px;">
             @csrf

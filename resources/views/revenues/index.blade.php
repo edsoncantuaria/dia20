@@ -170,20 +170,12 @@
                     </div>
                     <div class="campo">
                         <label for="activity">Atividade *</label>
-                        <select id="activity" name="activity" required>
-                            @foreach (RevenueActivity::cases() as $act)
-                                <option value="{{ $act->value }}" @selected(old('activity', $business->activity === 'comercio_industria' ? 'comercio_industria' : 'servicos') === $act->value)>{{ $act->label() }}</option>
-                            @endforeach
-                        </select>
+                        <x-combobox id="activity" name="activity" label="Atividade" :value="old('activity', $business->activity === 'comercio_industria' ? 'comercio_industria' : 'servicos')" :options="collect(RevenueActivity::cases())->mapWithKeys(fn ($act) => [$act->value => $act->label()])->all()" required />
                         @error('activity') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="campo">
                         <label for="invoice">Documento fiscal *</label>
-                        <select id="invoice" name="invoice" required>
-                            @foreach (RevenueInvoice::cases() as $inv)
-                                <option value="{{ $inv->value }}" @selected(old('invoice', 'com_nota') === $inv->value)>{{ $inv->label() }}</option>
-                            @endforeach
-                        </select>
+                        <x-combobox id="invoice" name="invoice" label="Documento fiscal" :value="old('invoice', 'com_nota')" :options="collect(RevenueInvoice::cases())->mapWithKeys(fn ($inv) => [$inv->value => $inv->label()])->all()" required />
                         @error('invoice') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div class="campo">

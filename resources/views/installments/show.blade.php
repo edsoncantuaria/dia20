@@ -72,11 +72,7 @@
 
                     <div class="campo" style="margin-top:20px;">
                         <label for="parc-numero">Em quantas parcelas? (até {{ $plan->maxInstallments }}x)</label>
-                        <select id="parc-numero" x-model.number="parcelas">
-                            @foreach ($plan->options() as $n => $amountCents)
-                                <option value="{{ $n }}">{{ $n }}x de {{ MeiReference::formatBrl($amountCents) }}</option>
-                            @endforeach
-                        </select>
+                        <x-combobox id="parc-numero" label="Em quantas parcelas?" model="parcelas" :value="$defaultInstallments" :options="collect($plan->options())->mapWithKeys(fn ($amountCents, $n) => [$n => $n.'x de '.MeiReference::formatBrl($amountCents)])->all()" />
                     </div>
 
                     <div class="kv">

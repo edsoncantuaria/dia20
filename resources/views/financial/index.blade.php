@@ -69,11 +69,7 @@
 
         <div class="campo">
             <label for="f-cat">Categoria</label>
-            <select id="f-cat" name="category">
-                @foreach ($categories as $cat)
-                    <option value="{{ $cat }}" @selected(old('category') === $cat)>{{ $cat }}</option>
-                @endforeach
-            </select>
+            <x-combobox id="f-cat" name="category" label="Categoria" :value="old('category', $categories[0] ?? '')" :options="collect($categories)->mapWithKeys(fn ($cat) => [$cat => $cat])->all()" />
         </div>
 
         <div class="campo">
