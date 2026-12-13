@@ -52,11 +52,11 @@ jobs:
           mkdir -p database
           touch database/database.sqlite
 
-      - name: Check (pint + phpstan + test)
-        run: composer check
-
       - name: Build
         run: npm run build
+
+      - name: Check (pint + phpstan + test)
+        run: composer check
 
       - name: Upload test report
         if: always()
