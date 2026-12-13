@@ -32,6 +32,7 @@
                 Em 80% do teto o Dia 20 avisa. Em 100% é hora de falar com um contador. Em 2027 o teto sobe para R$ 110.000 (LC 238/2026).
             </x-info-popover>
         </h1>
+        <i class="filete" aria-hidden="true"></i>
         <p class="lead">
             A receita bruta do ano, somada ao vivo.
             <x-info-popover label="O que o Dia 20 não faz">
@@ -106,10 +107,8 @@
                 O relatório mensal de receitas brutas é obrigatório até o dia 20.
             </x-info-popover>
         </h2>
-        <p class="sub">Edite um valor para simular na hora ou salve os totais mensais.</p>
+        <p class="sub">Os totais vêm dos lançamentos registrados.</p>
 
-        <form method="POST" action="{{ route('revenues.monthly.sync', ['business' => $business, 'year' => $year]) }}">
-            @csrf
             <div class="tabela tabela-fat animar">
                 <table>
                     <thead>
@@ -124,15 +123,7 @@
                             <tr>
                                 <td><div class="mes" x-text="m.label"></div></td>
                                 <td class="num">
-                                    <input
-                                        class="valor-in"
-                                        type="text"
-                                        inputmode="decimal"
-                                        :name="'months[' + m.month + ']'"
-                                        x-model="m.input"
-                                        @blur="onBlur(idx)"
-                                        :aria-label="'Faturamento de ' + m.label.toLowerCase()"
-                                    >
+                                    <span class="mono" x-text="m.input"></span>
                                 </td>
                                 <td class="obs">
                                     <b x-show="maxIndex === idx" x-cloak>Maior mês até aqui</b>
@@ -142,58 +133,65 @@
                     </tbody>
                 </table>
             </div>
-            <div class="dados-acoes">
-                <button class="btn-mini" type="submit">Salvar alterações mensais</button>
-                <span class="nota" style="margin-top:0;">Teto 2027 previsto em R$ 110.000,00 (LC 238/2026).</span>
-            </div>
-        </form>
+        <p class="nota">Teto 2027 previsto em R$ 110.000,00 (LC 238/2026).</p>
     </section>
 
     <section class="secao" style="padding-top:10px;">
-        <h2>Registrar receita detalhada</h2>
+        <h2>Registrar receita</h2>
         <p class="sub">Para separar comércio e serviços ou informar nota fiscal e cliente.</p>
 
-        <div class="card" x-data="revenueForm('{{ old('amount_brl', '') }}')">
-            <form method="POST" action="{{ route('revenues.store', $business) }}" novalidate>
-                @csrf
-                <input type="hidden" name="amount_cents" :value="amountCents">
-                <div class="duas-col">
-                    <div class="campo">
-                        <label for="received_on">Data do recebimento *</label>
-                        <input id="received_on" name="received_on" type="date" value="{{ old('received_on', $now->toDateString()) }}" max="{{ $now->toDateString() }}" required>
-                        @error('received_on') <p class="field-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="campo">
-                        <label for="amount_brl">Valor recebido *</label>
-                        <input id="amount_brl" name="amount_brl" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 0,00" x-model="amountDisplay" @input="onAmountInput($event)" required>
-                        @error('amount_cents') <p class="field-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="campo">
-                        <label for="activity">Atividade *</label>
-                        <x-combobox id="activity" name="activity" label="Atividade" :value="old('activity', $business->activity === 'comercio_industria' ? 'comercio_industria' : 'servicos')" :options="collect(RevenueActivity::cases())->mapWithKeys(fn ($act) => [$act->value => $act->label()])->all()" required />
-                        @error('activity') <p class="field-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="campo">
-                        <label for="invoice">Documento fiscal *</label>
-                        <x-combobox id="invoice" name="invoice" label="Documento fiscal" :value="old('invoice', 'com_nota')" :options="collect(RevenueInvoice::cases())->mapWithKeys(fn ($inv) => [$inv->value => $inv->label()])->all()" required />
-                        @error('invoice') <p class="field-error">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="campo">
-                        <label for="invoice_number">Número da nota (opcional)</label>
-                        <input id="invoice_number" name="invoice_number" type="text" value="{{ old('invoice_number') }}" maxlength="40" placeholder="Ex.: NF-100">
-                    </div>
-                    <div class="campo">
-                        <label for="customer_document">CPF ou CNPJ do cliente (opcional)</label>
-                        <input id="customer_document" name="customer_document" type="text" value="{{ old('customer_document') }}" maxlength="18" placeholder="Somente números">
-                        @error('customer_document') <p class="field-error">{{ $message }}</p> @enderror
+        <div x-data="revenueForm('{{ old('amount_brl', '') }}')" @if ($errors->any()) x-init="$nextTick(() => $refs.revenueDialog.showModal())" @endif>
+            <button class="btn" type="button" @click="$refs.revenueDialog.showModal()">Nova receita</button>
+            <dialog x-ref="revenueDialog" class="modal-backdrop" aria-labelledby="revenue-dialog-title" @click="if($event.target === $refs.revenueDialog) $refs.revenueDialog.close()">
+                <div class="modal-panel">
+                    <button type="button" class="modal-close" @click="$refs.revenueDialog.close()" aria-label="Fechar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                    <h2 id="revenue-dialog-title" class="modal-title">Registrar receita</h2>
+                    <div class="modal-body">
+                                <form method="POST" action="{{ route('revenues.store', $business) }}" novalidate>
+                                    @csrf
+                                    <input type="hidden" name="amount_cents" :value="amountCents">
+                                    <div class="duas-col">
+                                        <div class="campo">
+                                            <label for="received_on">Data do recebimento *</label>
+                                            <input id="received_on" name="received_on" type="date" value="{{ old('received_on', $now->toDateString()) }}" max="{{ $now->toDateString() }}" required>
+                                            @error('received_on') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="campo">
+                                            <label for="amount_brl">Valor recebido *</label>
+                                            <input id="amount_brl" name="amount_brl" type="text" inputmode="numeric" autocomplete="off" placeholder="R$ 0,00" x-model="amountDisplay" @input="onAmountInput($event)" required>
+                                            @error('amount_cents') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="campo">
+                                            <label for="activity">Atividade *</label>
+                                            <x-combobox id="activity" name="activity" label="Atividade" :value="old('activity', $business->activity === 'comercio_industria' ? 'comercio_industria' : 'servicos')" :options="collect(RevenueActivity::cases())->mapWithKeys(fn ($act) => [$act->value => $act->label()])->all()" required />
+                                            @error('activity') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="campo">
+                                            <label for="invoice">Documento fiscal *</label>
+                                            <x-combobox id="invoice" name="invoice" label="Documento fiscal" :value="old('invoice', 'com_nota')" :options="collect(RevenueInvoice::cases())->mapWithKeys(fn ($inv) => [$inv->value => $inv->label()])->all()" required />
+                                            @error('invoice') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                        <div class="campo">
+                                            <label for="invoice_number">Número da nota (opcional)</label>
+                                            <input id="invoice_number" name="invoice_number" type="text" value="{{ old('invoice_number') }}" maxlength="40" placeholder="Ex.: NF-100">
+                                        </div>
+                                        <div class="campo">
+                                            <label for="customer_document">CPF ou CNPJ do cliente (opcional)</label>
+                                            <input id="customer_document" name="customer_document" type="text" value="{{ old('customer_document') }}" maxlength="18" placeholder="Somente números">
+                                            @error('customer_document') <p class="field-error">{{ $message }}</p> @enderror
+                                        </div>
+                                    </div>
+                                    <div class="campo">
+                                        <label for="note">Descrição ou observação (opcional)</label>
+                                        <input id="note" name="note" type="text" value="{{ old('note') }}" maxlength="255" placeholder="Ex.: Serviço prestado ou venda">
+                                    </div>
+                                    <button class="btn" type="submit">Registrar receita</button>
+                                </form>
                     </div>
                 </div>
-                <div class="campo">
-                    <label for="note">Descrição ou observação (opcional)</label>
-                    <input id="note" name="note" type="text" value="{{ old('note') }}" maxlength="255" placeholder="Ex.: Serviço prestado ou venda">
-                </div>
-                <button class="btn" type="submit">Registrar receita</button>
-            </form>
+            </dialog>
         </div>
     </section>
 

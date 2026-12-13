@@ -31,6 +31,7 @@ test.describe('fluxos de faturamento e CNPJ', () => {
     const total = page.locator('text=Receita bruta no ano').locator('..').locator('.mono').first();
     await expect(total).toContainText('R$ 24.000,00');
 
+    await page.getByRole('button', { name: 'Nova receita' }).click();
     await page.getByLabel('Data do recebimento *').fill('2026-07-10');
     await page.getByLabel('Valor recebido *').fill('100000');
     await expect(page.getByLabel('Valor recebido *')).toHaveValue(/R\$\s?1\.000,00/);
