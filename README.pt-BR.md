@@ -26,12 +26,12 @@ Para o MEI que precisa de quatro respostas rápidas: o que vence agora, quanto f
 > O Dia 20 é uma ferramenta de organização local. Ele **não substitui o PGMEI nem um contador**. As datas são calculadas a partir de regras públicas, mas a confirmação do prazo e do pagamento deve ser feita nos canais oficiais.
 
 <p align="center">
-  <img src="docs/assets/preview.gif" alt="Fluxo do Dia 20 v3: landing, login, lista do ano, ficha do mês, faturamento, financeiro e Imposto de Renda" width="760">
+  <img src="docs/assets/preview.gif" alt="Fluxo do Dia 20: landing, login, lista do ano, ficha do mês, faturamento, financeiro e Imposto de Renda" width="760">
 </p>
 
 ## Links rápidos
 
-- [Identidade v3 (“Só o dia 20”)](#identidade-v3-só-o-dia-20)
+- [Identidade](#identidade)
 - [Recursos](#recursos)
 - [O que valida](#o-que-valida)
 - [Capturas](#capturas)
@@ -40,11 +40,11 @@ Para o MEI que precisa de quatro respostas rápidas: o que vence agora, quanto f
 - [Privacidade](docs/privacy.md)
 - [Fontes oficiais](docs/SOURCES.md)
 
-## Identidade v3 (“Só o dia 20”)
+## Identidade
 
-- **Direção visual:** fundo pedra `#F5F4F0`, superfície `#FFFFFF`, tinta `#1A1817`, vinho `#7E2231` como única cor de ação (com tokens escuros coerentes em `data-theme="dark"`). Detalhes em [`docs/identidade.md`](docs/identidade.md).
-- **Tipografia auto-hospedada:** Space Grotesk (títulos e números grandes) + Inter (interface) + IBM Plex Mono (rótulos, datas e valores).
-- **Selos acessíveis:** pago em tinta sólida (nunca verde), atrasado em vinho sólido, vencendo com contorno vinho, em aberto com contorno cinza — sempre palavra + forma.
+- **Direção visual:** fundo neutro `#F7F8FA`, superfícies e topo brancos, borda `#E3E6EA`, texto `#1A1D21` e acento laranja escuro `#9A3B12` fino (com modo escuro neutro em `data-theme="dark"`). Detalhes em [`docs/identidade.md`](docs/identidade.md).
+- **Tipografia auto-hospedada:** Inter 13px na interface, títulos 16–18px/600 e números tabulares.
+- **Estados acessíveis:** palavra + ponto + contorno fino (pago neutro, atrasado vermelho, vencendo laranja, em aberto cinza), sem selo sólido.
 - **Design limpo:** sem grade de calendário mensal e sem blocos longos de texto inline; explicações vivem em popovers `ⓘ` (abre ao clicar, fecha fora ou com `Esc`; vira painel inferior no celular).
 - **Regra da DASN:** exibida sempre como **31 de maio**, com popover pedindo confirmação no portal oficial ou com um contador quando cair em fim de semana.
 
@@ -64,7 +64,7 @@ O Dia 20 é uma aplicação web em Laravel + Blade + Tailwind CSS 4 + Alpine.js 
 10. **Simulador (`/simulador`)** — simulação de crédito pela Tabela Price (R$ 1.000 a R$ 30.000, 6x/12x/18x/24x, taxa de exemplo 1,89% a.m., aviso de que não é oferta).
 11. **Imposto de Renda (`/negocio/{business}/imposto/{year}`)** — simulação interativa isenta × tributável (32% serviços, 8% comércio, 16% transporte de passageiros), limites de obrigatoriedade IRPF 2026 (R$ 35.584,00 tributáveis / R$ 200.000,00 isentos), os dois prazos de maio (IRPF até sexta, 29 de maio de 2026 às 23h59; DASN em 31 de maio), checklist e link para o programa da Receita Federal.
 12. **Conta (`/conta`)** — dados do negócio editáveis, lembretes (3 dias antes, no dia, 7 dias opcional, DASN, eSocial dia 7 quando tem empregado), exportações (`.ics`, CSV, JSON), alteração de senha e exclusão em dois passos com senha.
-13. **Acesso (`/entrar`, `/registro`, `/esqueci-senha`, `/redefinir-senha`)** — autenticação própria no tema v3.
+13. **Acesso (`/entrar`, `/registro`, `/esqueci-senha`, `/redefinir-senha`)** — autenticação própria.
 
 ## O que não é
 

@@ -23,3 +23,5 @@ Referência lida (somente leitura): `/home/edson/Storage/Projetos/_padrao/ref/la
 - **CNPJ**: consulta pública via BrasilAPI (`DIA20_CNPJ_API_URL`), autenticada, com throttle e cache. Falha não bloqueia cadastro manual.
 - **Segurança**: autenticação por sessão, autorização por Policy por dono do recurso, CSRF, rate limit em rotas sensíveis (login/registro/recuperação/consulta CNPJ), cabeçalhos de segurança.
 - **Armazenamento**: SQLite local por padrão; sem fila/serviço externo obrigatório para rodar.
+
+- **Interface enterprise (13/12/2026)**: fundo neutro, topo branco, Inter 13px e acento laranja escuro fino; regras de negócio, textos e valores intactos.

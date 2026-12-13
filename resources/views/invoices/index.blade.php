@@ -67,7 +67,7 @@
 
     <div class="card animar d2" style="padding: 8px 28px 22px;">
         <div class="linha" style="border-top:none;">
-            <h2 style="font-size:22px;">Notas de {{ $monthLower }}</h2>
+            <h2 style="font-size:16px;">Notas de {{ $monthLower }}</h2>
             <div class="lado">
                 <div class="data">{{ MeiReference::formatBrl($totalInvoices) }}</div>
                 <div class="muted" style="font-size:13px;">

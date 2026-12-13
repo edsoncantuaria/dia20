@@ -36,7 +36,7 @@
     @else
         <div class="sim-grid">
             <div class="card animar d1">
-                <h2 style="font-size:20px; margin-bottom:4px;">Guias em atraso</h2>
+                <h2 style="font-size:16px; margin-bottom:4px;">Guias em atraso</h2>
                 <p class="muted" style="font-size:14px; margin-bottom:16px;">
                     {{ $overdueCount }} {{ $overdueCount === 1 ? 'guia sem pagamento' : 'guias sem pagamento' }} · valor nominal da guia atual ({{ $activityShort }}) em todos os meses
                 </p>
@@ -101,7 +101,7 @@
                     </p>
                 @else
                     <p class="eyebrow" style="margin-bottom:14px;">Abaixo do mínimo</p>
-                    <h2 style="font-size:24px; margin-bottom:10px;">Não dá para parcelar esse total.</h2>
+                    <h2 style="font-size:18px; margin-bottom:10px;">Não dá para parcelar esse total.</h2>
                     <p class="muted" style="font-size:15px;">
                         O total nominal é {{ MeiReference::formatBrl($totalCents) }}, abaixo da parcela mínima oficial de R$ 50,00. Pague à vista emitindo a guia atualizada no PGMEI.
                     </p>
@@ -118,7 +118,7 @@
     <section class="secao">
         <div class="duas-col">
             <div class="card animar d1">
-                <h2 style="font-size:20px; margin-bottom:4px;">Regras oficiais</h2>
+                <h2 style="font-size:16px; margin-bottom:4px;">Regras oficiais</h2>
                 <p class="muted" style="font-size:14px; margin-bottom:12px;">IN RFB nº 1.508/2014 · acesso com conta gov.br Prata ou Ouro.</p>
 
                 <div class="kv">
@@ -169,7 +169,7 @@
             </div>
 
             <div class="card animar d2">
-                <h2 style="font-size:20px; margin-bottom:4px;">Declaração anual (DASN)</h2>
+                <h2 style="font-size:16px; margin-bottom:4px;">Declaração anual (DASN)</h2>
                 <p class="muted" style="font-size:14px; margin-bottom:12px;">Só entram no parcelamento os débitos declarados via DASN.</p>
 
                 @if (count($dasnStatusByYear) === 0)

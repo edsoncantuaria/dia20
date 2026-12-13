@@ -89,7 +89,7 @@
 
     <div class="card animar d2" style="padding: 8px 28px 22px;">
         <div class="linha" style="border-top:none;">
-            <h2 style="font-size:22px;">{{ $monthName }} de {{ $year }}</h2>
+            <h2 style="font-size:16px;">{{ $monthName }} de {{ $year }}</h2>
             <div style="margin-left:auto; display:flex; gap:8px;">
                 <a class="nav-mes-btn" href="{{ route('financial.index', ['business' => $business, 'year' => $prevYear, 'mes' => $prevMonth]) }}">← {{ $prevMonthName }}<span class="sr-only"> (mês anterior)</span></a>
                 <a class="nav-mes-btn" href="{{ route('financial.index', ['business' => $business, 'year' => $nextYear, 'mes' => $nextMonth]) }}">{{ $nextMonthName }} →<span class="sr-only"> (próximo mês)</span></a>
