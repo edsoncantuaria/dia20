@@ -13,6 +13,8 @@
     $effectiveDate = $ob ? ($ob->fallsOnNonBusinessDay ? $ob->nextBusinessDay : $ob->nominalDueDate) : null;
     $effectiveCarbon = $effectiveDate ? \Carbon\CarbonImmutable::instance($effectiveDate) : null;
     $nominalDay = $ob ? (int) $ob->nominalDueDate->format('j') : 20;
+    $dasnDue = $dasnPresenter ? \Carbon\CarbonImmutable::instance($dasnPresenter->obligation->nominalDueDate) : null;
+    $dasnDays = $dasnDue ? (int) $now->startOfDay()->diffInDays($dasnDue->startOfDay(), false) : null;
     $effectiveDay = $effectiveDate ? (int) $effectiveDate->format('j') : 20;
 @endphp
 
@@ -97,19 +99,25 @@
                         <span>
                             Pago em {{ $dasPresenter->payment->paid_on?->format('d/m/Y') ?? 'data não informada' }}@if ($dasPresenter->payment->amount_cents) · {{ MeiReference::formatBrl($dasPresenter->payment->amount_cents) }}@endif.
                         </span>
-                        <button
-                            type="button"
-                            @click="$dispatch('dia20-confirm', {
-                                title: 'Desfazer pagamento?',
-                                message: 'O DAS-MEI de {{ $monthName }} de {{ $year }} voltará a ficar em aberto.',
-                                confirmLabel: 'Desfazer pagamento',
-                                cancelLabel: 'Cancelar',
-                                danger: true,
-                                action: '{{ route('payments.destroy', [$business, $dasPresenter->payment]) }}',
-                                method: 'DELETE',
-                                trigger: $el
-                            })"
-                        >Desfazer pagamento</button>
+                        <details class="exp-menu">
+                            <summary aria-label="Mais ações do pagamento">…</summary>
+                            <div class="exp-pop" role="menu">
+                                <button
+                                    role="menuitem"
+                                    type="button"
+                                    @click="$dispatch('dia20-confirm', {
+                                        title: 'Desfazer pagamento?',
+                                        message: 'O DAS-MEI de {{ $monthName }} de {{ $year }} voltará a ficar em aberto.',
+                                        confirmLabel: 'Desfazer pagamento',
+                                        cancelLabel: 'Cancelar',
+                                        danger: true,
+                                        action: '{{ route('payments.destroy', [$business, $dasPresenter->payment]) }}',
+                                        method: 'DELETE',
+                                        trigger: $el
+                                    })"
+                                >Desfazer pagamento</button>
+                            </div>
+                        </details>
                     </div>
                 @endif
 
@@ -145,22 +153,22 @@
             @endif
 
             <details style="margin-top:22px;">
-                <summary style="cursor:pointer; font-weight:600; font-size:14.5px; color:var(--accent);">Ver os valores da guia em 2026</summary>
+                <summary style="cursor:pointer; font-weight:600; font-size:14.5px; color:var(--accent);">Ver os valores da guia em {{ MeiReference::DAS_REFERENCE_YEAR }}</summary>
                 <table class="valores-guia">
                     <tr class="{{ $business->activity === 'comercio_industria' ? 'destaque' : '' }}">
                         <td>Comércio / indústria @if($business->activity === 'comercio_industria')<span class="tag">O SEU</span>@endif</td>
-                        <td>R$ 82,05</td>
+                        <td>{{ MeiReference::formatBrl(MeiReference::dasAmountCents('comercio_industria')) }}</td>
                     </tr>
                     <tr class="{{ $business->activity === 'servicos' ? 'destaque' : '' }}">
                         <td>Serviços @if($business->activity === 'servicos')<span class="tag">O SEU</span>@endif</td>
-                        <td>R$ 86,05</td>
+                        <td>{{ MeiReference::formatBrl(MeiReference::dasAmountCents('servicos')) }}</td>
                     </tr>
                     <tr class="{{ $business->activity === 'ambos' ? 'destaque' : '' }}">
                         <td>Comércio e serviços @if($business->activity === 'ambos')<span class="tag">O SEU</span>@endif</td>
-                        <td>R$ 87,05</td>
+                        <td>{{ MeiReference::formatBrl(MeiReference::dasAmountCents('ambos')) }}</td>
                     </tr>
                 </table>
-                <p class="nota">Valores oficiais de 2026 (salário mínimo de R$ 1.621,00). O valor exato da sua guia vem do PGMEI — o Dia 20 não calcula imposto.</p>
+                <p class="nota">Valores oficiais de {{ MeiReference::DAS_REFERENCE_YEAR }} (salário mínimo de {{ MeiReference::formatBrl(MeiReference::DAS_MINIMUM_WAGE_CENTS) }}). O valor exato da sua guia vem do PGMEI — o Dia 20 não calcula imposto.</p>
             </details>
         </div>
 
@@ -221,6 +229,8 @@
     </div>
 
     @if ($dasnPresenter)
+        @php $dasnFull = $dasnPresenter->status === ObligationStatus::Paid || ($dasnDays !== null && $dasnDays <= 60); @endphp
+        @if ($dasnFull)
         <div class="dasn mt-20 animar d2">
             <span class="rot">DASN-SIMEI</span>
             <p>
@@ -232,6 +242,9 @@
             <x-stamp :status="$dasnPresenter->status" />
             <a class="link-mes" href="{{ route('dasn.show', ['business' => $business, 'year' => $year]) }}">Abrir DASN →</a>
         </div>
+        @else
+            <p class="dasn-discreta animar d1">DASN-SIMEI · faltam {{ $dasnDays }} dias · <a href="{{ route('dasn.show', ['business' => $business, 'year' => $year]) }}">Ver o que falta</a></p>
+        @endif
     @endif
 </div>
 @endsection

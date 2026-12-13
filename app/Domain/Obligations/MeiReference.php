@@ -29,8 +29,15 @@ final class MeiReference
     public const IRPF_EXEMPT_LIMIT_CENTS = 20_000_000;
 
     /**
-     * Valores oficiais do DAS-MEI 2026 (salário mínimo R$ 1.621,00).
+     * Valores oficiais do DAS-MEI do ano de referência (salário mínimo vigente).
+     * Fonte única: nenhum template crava valores da guia.
      */
+    /** Ano de referência dos valores oficiais do DAS-MEI abaixo. */
+    public const DAS_REFERENCE_YEAR = 2026;
+
+    /** Salário mínimo do ano de referência, em centavos. */
+    public const DAS_MINIMUM_WAGE_CENTS = 162100;
+
     public static function dasAmountCents(string $activity): int
     {
         return match ($activity) {
@@ -38,6 +45,18 @@ final class MeiReference
             'ambos' => 8705,
             default => 8605,
         };
+    }
+
+    /** Frase com os três valores da guia, a partir da fonte única. */
+    public static function dasGuideSummary(): string
+    {
+        return sprintf(
+            'Em %d a guia custa %s (comércio), %s (serviços) ou %s (comércio e serviços).',
+            self::DAS_REFERENCE_YEAR,
+            self::formatBrl(self::dasAmountCents('comercio_industria')),
+            self::formatBrl(self::dasAmountCents('servicos')),
+            self::formatBrl(self::dasAmountCents('ambos')),
+        );
     }
 
     public static function activityLabel(string $activity): string

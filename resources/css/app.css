@@ -584,6 +584,8 @@
 .tabela td.num, .tabela th.num { text-align: right; }
 .resumo-linha { font-family: var(--font-mono); font-size: 13px; color: var(--muted); margin: 14px 2px 0; }
 .resumo-linha b { color: var(--ink); }
+.resumo-num{background:none;border:0;padding:0;font:inherit;cursor:pointer;color:inherit}
+.resumo-num:hover b{text-decoration:underline}
 .link-mes { font-weight: 600; font-size: 13px; white-space: nowrap; color: var(--accent); }
 .link-mes:hover { text-decoration: underline; }
 .acoes-linha { display: inline-flex; align-items: center; gap: 10px; justify-content: flex-end; }
@@ -1319,6 +1321,12 @@ td a:not(.btn):not(.btn-mini), p a:not(.btn):not(.btn-mini), li a:not(.btn):not(
 .exp-menu summary::-webkit-details-marker{display:none}
 .exp-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:60;background:var(--surface,#fff);border:1px solid var(--line,#e3e6ea);border-radius:6px;box-shadow:0 8px 24px rgba(26,29,33,.10);padding:4px;min-width:180px;display:grid}
 .exp-pop a{padding:8px 10px;border-radius:4px;color:var(--ink);text-decoration:none;min-height:36px}
+.exp-pop button{padding:8px 10px;border-radius:4px;color:var(--ink);background:none;border:0;text-align:left;min-height:36px;font:inherit;cursor:pointer;width:100%}
+.exp-pop button:hover,.exp-pop a:hover{background:var(--surface-hover)}
+.pago-ok .exp-menu{margin-left:auto}
+.pago-ok .exp-menu summary{cursor:pointer;background:none;border:none;color:var(--ink-inv);text-decoration:underline;font-size:14px;font-weight:600;padding:2px 4px;list-style:none}
+.pago-ok .exp-menu summary::-webkit-details-marker{display:none}
+.filete{display:block;width:48px;height:2px;border-radius:1px;background:var(--accent);margin-top:10px}
 .regua-ano{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:18px}
 .regua-mes{display:grid;justify-items:center;gap:5px;padding:8px 2px;border:1px solid var(--line,#e3e6ea);border-radius:6px;background:var(--surface,#fff);color:var(--ink);text-decoration:none;font-size:11px;font-weight:600;text-transform:uppercase}
 .regua-dot{width:8px;height:8px;border-radius:50%;background:var(--muted,#5f6b7a)}

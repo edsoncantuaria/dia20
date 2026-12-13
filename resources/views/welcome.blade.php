@@ -178,7 +178,7 @@
     <div class="faq">
         <details>
             <summary>O que é o DAS?</summary>
-            <p>É a <b>guia mensal do MEI</b>: um boleto único que junta INSS, ISS e ICMS. Em 2026 ele custa <b>R$ 82,05</b> para comércio, <b>R$ 86,05</b> para serviços e <b>R$ 87,05</b> para quem faz os dois. Você emite no PGMEI, da Receita Federal, e paga por Pix ou boleto.</p>
+            <p>É a <b>guia mensal do MEI</b>: um boleto único que junta INSS, ISS e ICMS. {{ \App\Domain\Obligations\MeiReference::dasGuideSummary() }} Você emite no PGMEI, da Receita Federal, e paga por Pix ou boleto.</p>
         </details>
         <details>
             <summary>O que acontece em caso de atraso?</summary>

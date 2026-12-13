@@ -14,8 +14,8 @@
         <p class="eyebrow">DAS-MEI · {{ $year }} · {{ $business->name }} · <span class="hoje">hoje, {{ $todayFormatted }}</span></p>
         <h1>
             Ano {{ $year }}
-            <x-info-popover label="Valores da guia em 2026">
-                Em 2026 a guia custa R$ 82,05 (comércio), R$ 86,05 (serviços) ou R$ 87,05 (comércio e serviços).
+            <x-info-popover label="Valores da guia em {{ MeiReference::DAS_REFERENCE_YEAR }}">
+                {{ MeiReference::dasGuideSummary() }}
             </x-info-popover>
         </h1>
         <p class="lead">Um mês por linha: o dia 20, para onde ele vai e a situação.</p>
@@ -169,7 +169,7 @@
     </div>
 
     <p class="resumo-linha">
-        <b>{{ $counts['paid'] }} pagos · {{ $counts['overdue'] }} atrasados · {{ $counts['due_soon'] }} vencendo · {{ $counts['open'] }} em aberto.</b>
+        <button type="button" class="resumo-num" @click="filtro = 'pagos'"><b>{{ $counts['paid'] }} pagos</b></button> · <button type="button" class="resumo-num" @click="filtro = 'pendentes'"><b>{{ $counts['overdue'] }} atrasados</b></button> · <button type="button" class="resumo-num" @click="filtro = 'pendentes'"><b>{{ $counts['due_soon'] }} vencendo</b></button> · <button type="button" class="resumo-num" @click="filtro = 'pendentes'"><b>{{ $counts['open'] }} em aberto</b></button>.
         @if ($counts['overdue'] > 0)
             · <a href="{{ route('installments.show', ['business' => $business]) }}">{{ $counts['overdue'] }} {{ $counts['overdue'] === 1 ? 'atrasado' : 'atrasados' }} — ver como parcelar</a>
         @endif
