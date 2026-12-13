@@ -153,7 +153,7 @@
             @endif
 
             <details style="margin-top:22px;">
-                <summary style="cursor:pointer; font-weight:600; font-size:14.5px; color:var(--accent);">Ver os valores da guia em {{ MeiReference::DAS_REFERENCE_YEAR }}</summary>
+                <summary style="font-weight:600; font-size:14.5px; color:var(--accent);">Ver os valores da guia em {{ MeiReference::DAS_REFERENCE_YEAR }}</summary>
                 <table class="valores-guia">
                     <tr class="{{ $business->activity === 'comercio_industria' ? 'destaque' : '' }}">
                         <td>Comércio / indústria @if($business->activity === 'comercio_industria')<span class="tag">O SEU</span>@endif</td>
