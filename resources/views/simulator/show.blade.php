@@ -34,12 +34,7 @@
 
             <div class="campo">
                 <label for="sim-parcelas">Em quantas parcelas?</label>
-                <select id="sim-parcelas" x-model.number="parcelas">
-                    <option value="6">6x</option>
-                    <option value="12">12x</option>
-                    <option value="18">18x</option>
-                    <option value="24">24x</option>
-                </select>
+                <x-combobox id="sim-parcelas" label="Em quantas parcelas?" model="parcelas" value="12" :options="[6 => '6x', 12 => '12x', 18 => '18x', 24 => '24x']" />
             </div>
 
             <div class="campo" style="margin-bottom:0;">

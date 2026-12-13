@@ -8,7 +8,7 @@
 
 A deadline sheet for Brazilian MEI owners. DAS-MEI is due on the 20th. DASN-SIMEI is due by May 31.
 
-Neutral interface (background `#F7F8FA`, white surfaces, border `#E3E6EA`, Inter, thin dark-orange accent) with no monthly calendar grid: just the next due date, the 12-month list, payment tracking, overdue DAS installment simulator, revenue ceiling meter, cashflow, DASN, NFS-e log, documents, PDF reports, credit simulator, and IRPF simulation. It does not calculate official taxes, does not pay the DAS, and does not integrate with government systems.
+Neutral interface (background `#F7F8FA`, white surfaces, border `#E3E6EA`, Inter, thin dark-orange accent) with no monthly calendar grid: the next DAS first, a clickable 12-month ruler, paid months folded, custom comboboxes, export in a menu, actionable toast, neutral copy with no first person, the 12-month list, payment tracking, overdue DAS installment simulator, revenue ceiling meter, cashflow, DASN, NFS-e log, documents, PDF reports, credit simulator, and IRPF simulation. It does not calculate official taxes, does not pay the DAS, and does not integrate with government systems.
 
 **Language:** **English** · [Português (BR)](README.pt-BR.md)
 

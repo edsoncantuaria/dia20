@@ -19,6 +19,22 @@
             </x-info-popover>
         </h1>
         <p class="lead">Um mês por linha: o dia 20, para onde ele vai e a situação.</p>
+        @php
+            $nextDas = collect($dasRows)->first(fn ($presenter) => $presenter->status !== ObligationStatus::Paid);
+            $nextDasMonth = $nextDas ? collect($dasRows)->search(fn ($presenter) => $presenter === $nextDas) : null;
+        @endphp
+        @if ($nextDas)
+            <p style="margin-top:14px;">
+                <a class="btn" href="{{ route('month.show', ['year' => $year, 'month' => $nextDasMonth]) }}">Abrir próximo DAS · {{ MeiReference::monthName((int) $nextDasMonth) }}</a>
+            </p>
+        @endif
+        <nav class="regua-ano" aria-label="Meses de {{ $year }}">
+            @foreach ($dasRows as $monthNumber => $presenter)
+                <a href="{{ route('month.show', ['year' => $year, 'month' => $monthNumber]) }}" class="regua-mes {{ $presenter->status->value }}" aria-label="{{ mb_substr(MeiReference::monthName($monthNumber), 0, 3) }} · {{ MeiReference::monthName($monthNumber) }}">
+                    <span class="regua-dot"></span>{{ mb_substr(MeiReference::monthName($monthNumber), 0, 3) }}
+                </a>
+            @endforeach
+        </nav>
     </section>
 
     @if ($dasnPresenter)
@@ -26,6 +42,7 @@
             $dasnDue = \Carbon\CarbonImmutable::instance($dasnPresenter->obligation->nominalDueDate);
             $dasnDays = (int) $now->startOfDay()->diffInDays($dasnDue->startOfDay(), false);
         @endphp
+        @if ($dasnPresenter->status === ObligationStatus::Paid || $dasnDays <= 60)
         <div class="dasn animar d1">
             <span class="rot">DASN-SIMEI</span>
             <p>
@@ -47,13 +64,21 @@
             </span>
             <a class="link-mes" href="{{ route('dasn.show', ['business' => $business, 'year' => $year]) }}">Ver o que falta →</a>
         </div>
+        @else
+            <p class="dasn-discreta animar d1">DASN-SIMEI · faltam {{ $dasnDays }} dias · <a href="{{ route('dasn.show', ['business' => $business, 'year' => $year]) }}">Ver o que falta</a></p>
+        @endif
     @endif
 
     <div class="controles animar d1">
-        <div class="segmento" role="group" aria-label="Ano">
-            <a href="{{ route('year.show', ['year' => $year - 1]) }}">{{ $year - 1 }}</a>
-            <a href="{{ route('year.show', ['year' => $year]) }}" aria-current="page">{{ $year }}</a>
-            <a href="{{ route('year.show', ['year' => $year + 1]) }}">{{ $year + 1 }}</a>
+        <div class="combobox ano-combobox" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
+            <button type="button" class="combobox-btn" aria-haspopup="listbox" :aria-expanded="open ? 'true' : 'false'" aria-label="Ano {{ $year }}" @click="open = !open">
+                <span>{{ $year }}</span><span aria-hidden="true">▾</span>
+            </button>
+            <div class="combobox-pop" role="listbox" aria-label="Ano" x-show="open" x-cloak>
+                @foreach ([$year - 1, $year, $year + 1] as $optionYear)
+                    <a role="option" aria-selected="{{ $optionYear === $year ? 'true' : 'false' }}" href="{{ route('year.show', ['year' => $optionYear]) }}">{{ $optionYear }}</a>
+                @endforeach
+            </div>
         </div>
 
         <div class="filtro" role="group" aria-label="Filtrar por situação">
@@ -62,10 +87,13 @@
             <button type="button" :aria-pressed="filtro === 'pagos' ? 'true' : 'false'" @click="filtro = 'pagos'">Pagos</button>
         </div>
 
-        <div class="exp">
-            <a class="btn-mini" href="{{ route('export.ics', ['business' => $business, 'year' => $year]) }}">Exportar .ics</a>
-            <a class="btn-mini" href="{{ route('export.csv', ['business' => $business, 'year' => $year]) }}">Exportar CSV</a>
-        </div>
+        <details class="exp-menu">
+            <summary class="btn-mini" aria-label="Exportar">…</summary>
+            <div class="exp-pop" role="menu">
+                <a role="menuitem" href="{{ route('export.ics', ['business' => $business, 'year' => $year]) }}">Exportar .ics</a>
+                <a role="menuitem" href="{{ route('export.csv', ['business' => $business, 'year' => $year]) }}">Exportar CSV</a>
+            </div>
+        </details>
     </div>
 
     <div class="tabela animar d2">

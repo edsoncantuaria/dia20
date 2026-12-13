@@ -181,7 +181,7 @@
             <p>É a <b>guia mensal do MEI</b>: um boleto único que junta INSS, ISS e ICMS. Em 2026 ele custa <b>R$ 82,05</b> para comércio, <b>R$ 86,05</b> para serviços e <b>R$ 87,05</b> para quem faz os dois. Você emite no PGMEI, da Receita Federal, e paga por Pix ou boleto.</p>
         </details>
         <details>
-            <summary>O que acontece se eu atrasar?</summary>
+            <summary>O que acontece em caso de atraso?</summary>
             <p>O valor cresce: <b>multa de 0,33% ao dia</b> (limitada a 20%) mais juros. E o CNPJ fica com pendência, o que trava emissão de nota e benefícios do INSS. O PGMEI já calcula tudo na guia — é só emitir o mês atrasado e pagar.</p>
         </details>
         <details>

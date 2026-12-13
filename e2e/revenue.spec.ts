@@ -34,8 +34,10 @@ test.describe('fluxos de faturamento e CNPJ', () => {
     await page.getByLabel('Data do recebimento *').fill('2026-07-10');
     await page.getByLabel('Valor recebido *').fill('100000');
     await expect(page.getByLabel('Valor recebido *')).toHaveValue(/R\$\s?1\.000,00/);
-    await page.getByLabel('Atividade *').selectOption('servicos');
-    await page.getByLabel('Documento fiscal *').selectOption('com_nota');
+    await page.getByRole('button', { name: 'Atividade' }).click();
+    await page.getByRole('option', { name: 'Serviços' }).click();
+    await page.getByRole('button', { name: 'Documento fiscal' }).click();
+    await page.getByRole('option', { name: 'Com nota' }).click();
     await page.getByLabel('Número da nota (opcional)').fill('NF-100');
     await page.getByLabel('CPF ou CNPJ do cliente (opcional)').fill('52998224725');
     await page.locator('#note').fill('Serviço de teste');

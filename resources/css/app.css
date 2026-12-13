@@ -1305,3 +1305,28 @@ td a:not(.btn):not(.btn-mini), p a:not(.btn):not(.btn-mini), li a:not(.btn):not(
 @media (max-width: 560px) { .hero .dia-gigante { font-size: 56px; } }
 :root[data-theme="dark"] { --danger: #F08A80; }
 .pago-ok button { color: var(--ink); font-size: 13px; }
+
+/* clean UX */
+.combobox{position:relative;display:inline-block;min-width:180px}
+.campo .combobox{display:block}
+.combobox-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--line,#d0d5dd);border-radius:6px;background:var(--surface,#fff);color:var(--ink);font:inherit}
+.combobox-pop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:var(--surface,#fff);border:1px solid var(--line,#e3e6ea);border-radius:6px;box-shadow:0 8px 24px rgba(26,29,33,.10);padding:4px;display:grid;max-height:280px;overflow-y:auto}
+.combobox-pop button,.combobox-pop a{background:none;border:0;text-align:left;padding:8px 10px;border-radius:4px;font:inherit;min-height:36px;color:var(--ink);text-decoration:none}
+.combobox-pop button:hover,.combobox-pop a:hover{background:var(--bg,#f7f8fa)}
+.ano-combobox{min-width:110px}
+.exp-menu{position:relative}
+.exp-menu summary{list-style:none}
+.exp-menu summary::-webkit-details-marker{display:none}
+.exp-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:60;background:var(--surface,#fff);border:1px solid var(--line,#e3e6ea);border-radius:6px;box-shadow:0 8px 24px rgba(26,29,33,.10);padding:4px;min-width:180px;display:grid}
+.exp-pop a{padding:8px 10px;border-radius:4px;color:var(--ink);text-decoration:none;min-height:36px}
+.regua-ano{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:18px}
+.regua-mes{display:grid;justify-items:center;gap:5px;padding:8px 2px;border:1px solid var(--line,#e3e6ea);border-radius:6px;background:var(--surface,#fff);color:var(--ink);text-decoration:none;font-size:11px;font-weight:600;text-transform:uppercase}
+.regua-dot{width:8px;height:8px;border-radius:50%;background:var(--muted,#5f6b7a)}
+.regua-mes.paid .regua-dot{background:#067647}
+.regua-mes.overdue .regua-dot{background:#b42318}
+.regua-mes.due_soon .regua-dot{background:#b54708}
+.dasn-discreta{color:var(--muted,#5f6b7a);font-size:13px;margin:14px 0}
+.toast-flash{position:fixed;right:16px;bottom:16px;z-index:90;display:flex;align-items:center;gap:14px;background:var(--surface,#fff);color:var(--ink);border:1px solid var(--line,#e3e6ea);border-left:2px solid var(--accent,#b54708);border-radius:6px;box-shadow:0 8px 24px rgba(26,29,33,.12);padding:12px 14px;max-width:calc(100vw - 32px)}
+.toast-flash a{font-weight:600;white-space:nowrap}
+.toast-flash button{background:none;border:0;font:inherit;color:inherit}
+@media (max-width:720px){.regua-ano{grid-template-columns:repeat(6,minmax(0,1fr))}}

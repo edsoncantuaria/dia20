@@ -15,7 +15,7 @@ export function parseBrl(str) {
 
 export function registerCalculators(Alpine) {
     Alpine.data('yearFilter', () => ({
-        filtro: 'todos',
+        filtro: 'pendentes',
         matches(status) {
             if (this.filtro === 'todos') return true;
             if (this.filtro === 'pagos') return status === 'paid';

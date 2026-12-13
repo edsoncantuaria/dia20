@@ -110,8 +110,12 @@
 
     <main id="conteudo" tabindex="-1">
         @if (session('status'))
-            <div class="wrap flash-wrap">
-                <div class="alert alert-ok" role="status" aria-live="polite">{{ session('status') }}</div>
+            <div class="toast-flash" role="status" aria-live="polite" x-data="{ show: true }" x-show="show">
+                <span>{{ session('status') }}</span>
+                @if ($navBusiness)
+                    <a href="{{ route('year.show', ['year' => $currentYear]) }}">Ver prazos</a>
+                @endif
+                <button type="button" aria-label="Fechar aviso" @click="show = false">×</button>
             </div>
         @endif
 

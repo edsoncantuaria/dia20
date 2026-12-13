@@ -39,8 +39,9 @@ test.describe('parcelamento de DAS em atraso', () => {
     await page.getByLabel(/Nome do negócio/).fill('Oficina Parcelamento');
     await page.getByLabel(/CNPJ/).fill(generateValidCnpj());
     await page.getByLabel(/Data de abertura/).fill('2026-01-10');
-    await page.getByLabel(/Atividade/).selectOption('comercio_industria');
-    await page.getByRole('button', { name: 'Salvar e ver meus prazos' }).click();
+    await page.getByRole('button', { name: 'Atividade' }).click();
+    await page.getByRole('option', { name: 'Comércio ou indústria' }).click();
+    await page.getByRole('button', { name: 'Salvar e ver prazos' }).click();
     await page.waitForURL(/\/ano\/2026/);
     await page.waitForLoadState('networkidle');
 
@@ -67,9 +68,11 @@ test.describe('parcelamento de DAS em atraso', () => {
 
     // Simulador: padrão 9x (R$ 54,70), troca para 6x (R$ 82,05) e 3x (R$ 164,10)
     await expect(page.locator('.valor-parc')).toContainText('R$ 54,70');
-    await page.locator('#parc-numero').selectOption('6');
+    await page.locator('#parc-numero').click();
+    await page.getByRole('option', { name: /6x de/ }).click();
     await expect(page.locator('.valor-parc')).toContainText('R$ 82,05');
-    await page.locator('#parc-numero').selectOption('3');
+    await page.locator('#parc-numero').click();
+    await page.getByRole('option', { name: /3x de/ }).click();
     await expect(page.locator('.valor-parc')).toContainText('R$ 164,10');
 
     await assertNoHorizontalOverflow(page);
