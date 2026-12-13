@@ -8,10 +8,11 @@
     $monthLower = strtolower($monthName);
 @endphp
 
-<div class="wrap" x-data="{ tipo: '{{ old('_tipo', 'entrou') }}' }">
+<div class="wrap" x-data="{ tipo: '{{ old('_tipo', 'entrou') }}' }" @if ($errors->any()) x-init="$nextTick(() => $refs.addDialog.showModal())" @endif>
     <section class="pagina animar">
         <p class="eyebrow">Receitas e despesas · {{ $business->name }} · <span class="hoje">hoje, {{ $todayFormatted }}</span></p>
         <h1>O que entrou e o que saiu.</h1>
+        <i class="filete" aria-hidden="true"></i>
         <p class="lead">
             O caixa do mês, em uma tela.
             <x-info-popover label="Para que serve o financeiro">
@@ -35,53 +36,66 @@
         </div>
     </div>
 
-    <form
-        class="card form-rapido animar d1"
-        method="POST"
-        :action="tipo === 'entrou' ? '{{ route('financial.revenues.store', $business) }}' : '{{ route('expenses.store', $business) }}'"
-        action="{{ route('financial.revenues.store', $business) }}"
-    >
-        @csrf
-        <input type="hidden" name="_tipo" :value="tipo">
+    <div style="margin-bottom:20px;">
+        <button class="btn" type="button" @click="$refs.addDialog.showModal()">Novo lançamento</button>
+    </div>
+    <dialog x-ref="addDialog" class="modal-backdrop" aria-labelledby="add-entry-title" @click="if($event.target === $refs.addDialog) $refs.addDialog.close()">
+        <div class="modal-panel">
+            <button type="button" class="modal-close" @click="$refs.addDialog.close()" aria-label="Fechar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <h2 id="add-entry-title" class="modal-title">Adicionar lançamento</h2>
+            <div class="modal-body">
+                <form
+                    class="form-rapido"
+                    method="POST"
+                    :action="tipo === 'entrou' ? '{{ route('financial.revenues.store', $business) }}' : '{{ route('expenses.store', $business) }}'"
+                    action="{{ route('financial.revenues.store', $business) }}"
+                >
+                    @csrf
+                    <input type="hidden" name="_tipo" :value="tipo">
 
-        <div class="campo">
-            <label for="f-desc">Descrição</label>
-            <input type="text" id="f-desc" name="description" value="{{ old('description') }}" placeholder="Ex.: Encomenda ou aluguel" required autocomplete="off">
-        </div>
+                    <div class="campo">
+                        <label for="f-desc">Descrição</label>
+                        <input type="text" id="f-desc" name="description" value="{{ old('description') }}" placeholder="Ex.: Encomenda ou aluguel" required autocomplete="off">
+                    </div>
 
-        <div class="campo">
-            <label for="f-valor">Valor (R$)</label>
-            <input type="text" id="f-valor" name="amount_brl" value="{{ old('amount_brl') }}" inputmode="decimal" placeholder="0,00" required autocomplete="off">
-        </div>
+                    <div class="campo">
+                        <label for="f-valor">Valor (R$)</label>
+                        <input type="text" id="f-valor" name="amount_brl" value="{{ old('amount_brl') }}" inputmode="decimal" placeholder="0,00" required autocomplete="off">
+                    </div>
 
-        <div class="campo">
-            <label for="f-data">Data</label>
-            <input
-                type="date"
-                id="f-data"
-                :name="tipo === 'entrou' ? 'received_on' : 'spent_on'"
-                name="received_on"
-                value="{{ old('received_on', old('spent_on', $defaultDate)) }}"
-                max="{{ $now->toDateString() }}"
-                required
-            >
-        </div>
+                    <div class="campo">
+                        <label for="f-data">Data</label>
+                        <input
+                            type="date"
+                            id="f-data"
+                            :name="tipo === 'entrou' ? 'received_on' : 'spent_on'"
+                            name="received_on"
+                            value="{{ old('received_on', old('spent_on', $defaultDate)) }}"
+                            max="{{ $now->toDateString() }}"
+                            required
+                        >
+                    </div>
 
-        <div class="campo">
-            <label for="f-cat">Categoria</label>
-            <x-combobox id="f-cat" name="category" label="Categoria" :value="old('category', $categories[0] ?? '')" :options="collect($categories)->mapWithKeys(fn ($cat) => [$cat => $cat])->all()" />
-        </div>
+                    <div class="campo">
+                        <label for="f-cat">Categoria</label>
+                        <x-combobox id="f-cat" name="category" label="Categoria" :value="old('category', $categories[0] ?? '')" :options="collect($categories)->mapWithKeys(fn ($cat) => [$cat => $cat])->all()" />
+                    </div>
 
-        <div class="campo">
-            <span style="display:block;font-weight:600;font-size:13px;margin-bottom:7px;color:var(--ink);">Tipo</span>
-            <div class="tipo-seg" role="group" aria-label="Tipo do lançamento">
-                <button type="button" :aria-pressed="tipo === 'entrou' ? 'true' : 'false'" @click="tipo = 'entrou'">Receita</button>
-                <button type="button" :aria-pressed="tipo === 'saiu' ? 'true' : 'false'" @click="tipo = 'saiu'">Despesa</button>
+                    <div class="campo">
+                        <span style="display:block;font-weight:600;font-size:13px;margin-bottom:7px;color:var(--ink);">Tipo</span>
+                        <div class="tipo-seg" role="group" aria-label="Tipo do lançamento">
+                            <button type="button" :aria-pressed="tipo === 'entrou' ? 'true' : 'false'" @click="tipo = 'entrou'">Receita</button>
+                            <button type="button" :aria-pressed="tipo === 'saiu' ? 'true' : 'false'" @click="tipo = 'saiu'">Despesa</button>
+                        </div>
+                    </div>
+
+                    <button class="btn" type="submit">Adicionar</button>
+                </form>
             </div>
         </div>
-
-        <button class="btn" type="submit">Adicionar</button>
-    </form>
+    </dialog>
 
     <div class="card animar d2" style="padding: 8px 28px 22px;">
         <div class="linha" style="border-top:none;">
@@ -139,7 +153,7 @@
                     @empty
                         <tr>
                             <td colspan="4">
-                                <div class="vazio">Sem lançamentos em {{ $monthLower }} ainda. Registre a primeira receita ou despesa acima.</div>
+                                <div class="vazio">Sem lançamentos em {{ $monthLower }} ainda.</div>
                             </td>
                         </tr>
                     @endforelse

@@ -98,6 +98,7 @@ test.describe('interações v3 (financeiro, simulador, imposto)', () => {
     await page.locator('header.topo nav').getByRole('link', { name: 'Financeiro', exact: true }).click();
     await page.waitForLoadState('networkidle');
 
+    await page.getByRole('button', { name: 'Novo lançamento' }).click();
     await page.getByRole('button', { name: 'Despesa', exact: true }).click();
     await page.getByLabel('Descrição').fill('Despesa teste e2e');
     await page.getByLabel('Valor (R$)').fill('125,00');
