@@ -39,7 +39,7 @@
                         Vence <b>{{ strtolower($dueWeekday) }}, {{ $dueDay }} de {{ $dueMonthName }}</b>.
                     @endif
                     <span class="contagem">
-                        {{ $daysUntil === 0 ? 'vence hoje.' : 'faltam '.$daysUntil.' '.($daysUntil === 1 ? 'dia' : 'dias').'.' }}
+                        {{ $daysUntil === 0 ? 'vence hoje.' : 'Faltam '.$daysUntil.' '.($daysUntil === 1 ? 'dia' : 'dias').'.' }}
                     </span>
                 </p>
                 <div class="poster-acoes">

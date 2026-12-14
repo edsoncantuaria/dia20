@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Diferenciação visual — v3 restaurada (2026-12-13)
+
+- Landing em herói-pôster vinho com "20" gigante e régua interativa dos 12 meses (selo desliza para o dia útil); app de volta à pedra + vinho + Space Grotesk/IBM Plex Mono, selos sem verde.
+- Favicon, ícone, logo, manifesto e cor de tema na identidade; contraste opaco nos estados da régua.
+- Capturas regeneradas; `projeto.json` criado e docs de identidade atualizados.
+
 ### Parcelamento oficial de DAS em atraso (2026-12-08)
 
 - **Nova tela Parcelamento (`/negocio/{business}/parcelamento`):** lista todos os DAS atrasados e não pagos desde a abertura do MEI até o ano corrente com soma nominal, simulador de parcelas (até 60x, parcela mínima R$ 50,00 via domínio `App\Domain\Installments\InstallmentPlan`), situação da DASN por ano e links oficiais para o serviço gov.br (`parcelar-imposto-mei`), PGMEI e Regularize (PGFN).

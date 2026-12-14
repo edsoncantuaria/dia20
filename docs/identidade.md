@@ -1,3 +1,10 @@
 # Identidade visual — Dia 20
 
-Interface neutra e densa em lista + detalhe: fundo `#F7F8FA`, superfícies e topo brancos, borda de 1px `#E3E6EA`, texto `#1A1D21` / `#5F6B7A`, Inter 13px (títulos 16–18px/600) e acento laranja escuro `#9A3B12` fino em seleção, foco e estado. Sem bloco saturado, selo sólido, pílula ou número gigante; raio de 4–6px e linhas de tabela de 32–40px. A lista de meses é a superfície principal e o detalhe abre ao lado/abaixo. Modo escuro neutro equivalente, com o acento clareado para contraste. Sem grade de calendário mensal.
+V3 "Só o dia 20" restaurada (13/12/2026): o ano inteiro é uma régua de doze meses sobre pedra, e um único dia acende em vinho — o 20; quando cai em fim de semana ou feriado, o selo desliza para o próximo dia útil.
+
+- **Campo:** pedra `#F5F4F0`, superfície `#FFFFFF`, tinta `#1A1817`; bloco-pôster vinho `#7E2231` monumental na landing com o "20" gigante. Vinho é a única cor de ação.
+- **Tipografia:** Space Grotesk (display e números grandes), Inter (interface), IBM Plex Mono (datas e valores), self-hosted.
+- **Selos sem verde:** pago em tinta sólida, atrasado em vinho sólido, vencendo em contorno vinho, em aberto em contorno cinza — sempre palavra + forma.
+- **Forma/navegação:** régua dos 12 meses (interativa na landing, lista editorial no app), sem grade de calendário mensal; explicação longa só em popover.
+- **Movimento:** o selo do dia 20 desliza na régua ao trocar de mês e assenta; `prefers-reduced-motion` troca direto.
+- **Modo escuro:** coerente com a v3, vinho clareado para contraste AA.

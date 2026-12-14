@@ -1,0 +1,27 @@
+{
+  "nome": "Dia 20",
+  "slug": "dia20",
+  "descricao": "Controle das obrigações do MEI em torno de um único dia: DAS todo dia 20 com deslocamento para dia útil, DASN, teto de faturamento, financeiro, notas, documentos, relatórios, simulador e Imposto de Renda.",
+  "paleta": [
+    "#F5F4F0 pedra",
+    "#FFFFFF superficie",
+    "#1A1817 tinta",
+    "#7E2231 vinho-acao",
+    "#5C1822 vinho-profundo"
+  ],
+  "fontes": [
+    "Space Grotesk",
+    "Inter",
+    "IBM Plex Mono"
+  ],
+  "forma": "régua dos 12 meses com selo do dia 20 que desliza para o dia útil, selos palavra+forma sem verde, bloco-pôster vinho com 20 gigante",
+  "navegacao": "lista editorial do ano e ficha do mês, sem grade de calendário mensal",
+  "anti_padrao": [
+    "grade de calendário mensal",
+    "neutro enterprise com acento fino",
+    "grade de cards iguais",
+    "hero em 2 colunas"
+  ],
+  "campo": "pedra com bloco vinho monumental na landing; app em pedra com vinho contido em ação, selo e foco",
+  "layout": "Forma: régua de 12 meses e selo deslizante; Navegação: ano em lista editorial e mês em ficha; Campo: pedra + vinho #7E2231; animação-assinatura: selo do dia 20 desliza na régua e assenta, reduced-motion troca direto"
+}
