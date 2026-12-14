@@ -33,8 +33,12 @@ test('fluxo marcar como pago e desfazer', async ({ page }) => {
 
   await expect(page.getByRole('status').first()).toContainText('Pagamento registrado.');
 
-  // Undo (modal)
-  const undo = page.getByRole('button', { name: 'Desfazer pagamento' }).first();
+  // Undo (menu "…" do pagamento → Desfazer → modal)
+  const menuPagamento = page.locator('.pago-ok .exp-menu summary');
+  await expect(menuPagamento).toBeVisible();
+  await menuPagamento.click();
+
+  const undo = page.getByRole('menuitem', { name: 'Desfazer pagamento' }).first();
   await expect(undo).toBeVisible();
   await undo.click();
 
