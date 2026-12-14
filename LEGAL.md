@@ -25,3 +25,24 @@ PGMEI, Receita Federal nem os portais oficiais de emissão.
 - NF-e de mercadoria (SEFAZ estadual) está fora do organizador.
 - As fixtures em `fixtures/nfse/` são **sintéticas**, com CNPJ/CPF
   fictícios. Nenhuma nota real faz parte do repositório.
+
+## Consulta de CNPJ
+
+- Fonte: **BrasilAPI** (`brasilapi.com.br/api/cnpj/v1`), serviço público e
+  gratuito com dados cadastrais públicos da Receita Federal. Sem chave paga,
+  sem scraping e sem venda de dado cadastral.
+- Campos exibidos, só os que a fonte devolve: razão social, nome fantasia,
+  situação cadastral, CNAE principal e secundários, data de abertura,
+  natureza jurídica, porte, opção pelo MEI/Simples Nacional e endereço
+  resumido (logradouro, município, UF).
+- **Fora do escopo:** CPF, score de crédito, protestos, Serasa, quadro
+  societário e qualquer dado de pessoa física.
+- Cache de 24 horas por CNPJ e limite de consultas por minuto na rota.
+  O histórico da tela de consulta fica **só na sessão**; nada é gravado no
+  banco.
+- Se a fonte estiver indisponível ou o CNPJ não existir, a tela avisa e
+  nenhum dado é inventado ou estimado. Em caso de divergência, vale o
+  cartão CNPJ oficial da Receita Federal.
+- A decisão de usar a BrasilAPI ao vivo (em vez de fixtures) já existia no
+  onboarding; a consulta arbitrária reaproveita o mesmo adaptador, com
+  testes sem rede (respostas simuladas).

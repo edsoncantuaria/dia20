@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\BusinessController;
+use App\Http\Controllers\CnpjConsultationController;
 use App\Http\Controllers\CnpjController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DasnController;
@@ -130,6 +131,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/negocio/{business}', [BusinessController::class, 'update'])->name('businesses.update');
 
     Route::get('/consulta/cnpj/{cnpj}', [CnpjController::class, 'show'])->middleware('throttle:cnpj')->name('cnpj.show');
+    Route::get('/negocio/{business}/consulta-cnpj', [CnpjConsultationController::class, 'index'])
+        ->name('cnpj.consultation');
+    Route::post('/negocio/{business}/consulta-cnpj', [CnpjConsultationController::class, 'store'])
+        ->middleware('throttle:cnpj')
+        ->name('cnpj.consultation.store');
+    Route::delete('/negocio/{business}/consulta-cnpj/historico', [CnpjConsultationController::class, 'clearHistory'])
+        ->name('cnpj.consultation.clear');
 
     Route::get('/painel', [DashboardController::class, 'index'])->name('dashboard');
 

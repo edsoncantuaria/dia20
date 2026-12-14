@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Consulta de CNPJ completa (2026-12-14)
+
+- **CNAE no retorno e na tela:** a consulta (BrasilAPI, dados públicos da Receita, cache de 24h) passa a devolver CNAE principal e secundários, abertura, natureza jurídica, porte e opção pelo MEI/Simples — só campos que a fonte realmente entrega.
+- **Consulta arbitrária** em `/negocio/{business}/consulta-cnpj` (menu Mais e atalho em Documentos): qualquer CNPJ de cliente/fornecedor, com máscara, validação de dígito verificador e ficha cadastral.
+- **Histórico da sessão** (máx. 10, sem duplicar, nada gravado no banco), com reconsulta em um toque e botão de limpar.
+- **Modo honesto:** CNPJ inválido, não encontrado ou fonte fora do ar viram aviso claro, sem dado inventado; `LEGAL.md` documenta fonte, campos e limites (sem CPF/score/societário).
+
 ### Organizador de NFS-e (2026-12-14)
 
 - **Upload de XML de NFS-e já emitida** em Notas fiscais: parser testado dos layouts Nacional (`infNFSe` + DPS) e ABRASF municipal, com fixtures sintéticas em `fixtures/nfse/` (3 válidas — tomador PJ e PF — e 1 inválida).

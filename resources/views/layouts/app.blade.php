@@ -37,7 +37,7 @@
     $user = auth()->user();
     $navBusiness = $user?->businesses()->first();
     $currentYear = (int) now('America/Sao_Paulo')->format('Y');
-    $maisActive = request()->routeIs('invoices.*', 'documents.*', 'reports.*', 'simulator.*', 'tax.*', 'installments.*');
+    $maisActive = request()->routeIs('invoices.*', 'documents.*', 'cnpj.consultation*', 'reports.*', 'simulator.*', 'tax.*', 'installments.*');
 @endphp
 <body x-data>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -66,6 +66,10 @@
                             <a href="{{ route('documents.index', ['business' => $navBusiness]) }}" @if(request()->routeIs('documents.*')) aria-current="page" @endif>
                                 Documentos
                                 <small>Certificado MEI, cartão CNPJ</small>
+                            </a>
+                            <a href="{{ route('cnpj.consultation', ['business' => $navBusiness]) }}" @if(request()->routeIs('cnpj.consultation*')) aria-current="page" @endif>
+                                Consulta CNPJ
+                                <small>Situação, CNAE e histórico da sessão</small>
                             </a>
                             <a href="{{ route('reports.index', ['business' => $navBusiness]) }}" @if(request()->routeIs('reports.*')) aria-current="page" @endif>
                                 Relatórios

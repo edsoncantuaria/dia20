@@ -30,6 +30,7 @@
             <p>Inscrição e situação cadastral na Receita Federal.</p>
             <p class="estado ok">CNPJ {{ $business->maskedCnpj() }}</p>
             <a class="btn-mini" href="{{ MeiReference::CNPJ_CARD_URL }}" target="_blank" rel="noopener">Abrir cartão na Receita ↗</a>
+            <a class="btn-mini" href="{{ route('cnpj.consultation', $business) }}">Consultar outro CNPJ</a>
         </div>
 
         <div class="doc">
