@@ -143,6 +143,16 @@ Alpine.data('revenueForm', (initialAmount = '') => ({
     },
 }));
 
+Alpine.data('reguaDemo', (months, initial = 0) => ({
+    months,
+    sel: initial,
+    pick(index) { this.sel = index; },
+    get atual() { return this.months[this.sel] ?? this.months[0]; },
+    get carro() {
+        return 'transform: translateX(calc(' + this.sel + ' * (100% + 6px)))';
+    },
+}));
+
 window.dia20Masks = {
     cnpj(value) {
         const d = String(value || '').replace(/\D/g, '').slice(0, 14);

@@ -10,7 +10,6 @@
     $dueMonthName = strtolower(MeiReference::monthName((int) $effectiveDue->format('n')));
     $dueWeekday = MeiReference::weekdayName($effectiveDue);
     $todayFormatted = $now->format('j').' de '.strtolower(MeiReference::monthName((int) $now->format('n'))).' de '.$now->format('Y');
-    $compLabel = $nextDas ? MeiReference::competenceLabel($nextDas->competence) : 'mês anterior';
     $dasnRoute = $authBusiness ? route('dasn.show', ['business' => $authBusiness, 'year' => $year]) : route('register');
     $taxRoute = $authBusiness ? route('tax.show', ['business' => $authBusiness, 'year' => $year]) : route('register');
     $revenueRoute = $authBusiness ? route('revenues.index', ['business' => $authBusiness, 'year' => $year]) : route('register');
@@ -18,40 +17,88 @@
     $monthRoute = $authBusiness ? route('month.show', ['year' => (int) $effectiveDue->format('Y'), 'month' => (int) $effectiveDue->format('n')]) : route('register');
 @endphp
 
-<section class="hero wrap animar">
-    <p class="eyebrow">Próximo vencimento · DAS-MEI · <span class="hoje">hoje, {{ $todayFormatted }}</span></p>
-    <div class="prox">
-        <h1 class="dia-gigante">{{ $dueDay }}<small> de {{ $dueMonthName }}</small></h1>
-        <div class="quando">
-            {{ $dueWeekday }}
-            <span class="semana">DAS-MEI · competência {{ $compLabel }} · guia de {{ $guideLabel }}</span>
+<section class="poster animar">
+    <div class="wrap">
+        <p class="eyebrow">DAS-MEI · todo mês tem um dia: <span class="hoje">o 20</span></p>
+        <div class="poster-grid">
+            <div>
+                <div class="poster-num" aria-hidden="true">20</div>
+                <h1 class="poster-nome">
+                    O dia do DAS-MEI
+                    <small>Um ano, doze vencimentos, uma régua.</small>
+                </h1>
+            </div>
+            <div class="poster-prox">
+                <p class="rot">Próximo vencimento · hoje, {{ $todayFormatted }}</p>
+                <p class="mes">{{ $dueMonthName }} de {{ $year }}</p>
+                <p class="vai">
+                    @if ($nextDas && $nextDas->fallsOnNonBusinessDay)
+                        O dia 20 cai {{ strtolower(\App\Domain\Obligations\MeiReference::weekdayName($nextDas->nominalDueDate)) }} — a guia vence
+                        <b>{{ \App\Domain\Obligations\MeiReference::formatShortDate($effectiveDue) }}</b>.
+                    @else
+                        Vence <b>{{ strtolower($dueWeekday) }}, {{ $dueDay }} de {{ $dueMonthName }}</b>.
+                    @endif
+                    <span class="contagem">
+                        {{ $daysUntil === 0 ? 'vence hoje.' : 'faltam '.$daysUntil.' '.($daysUntil === 1 ? 'dia' : 'dias').'.' }}
+                    </span>
+                </p>
+                <div class="poster-acoes">
+                    @if ($authBusiness)
+                        <a class="btn-poster" href="{{ $monthRoute }}">Registrar pagamento →</a>
+                        <a class="btn-poster-sec" href="{{ $yearRoute }}">Ver o ano</a>
+                    @else
+                        <a class="btn-poster" href="{{ route('register') }}">Criar conta grátis →</a>
+                        <a class="btn-poster-sec" href="{{ route('login') }}">Entrar</a>
+                    @endif
+                </div>
+            </div>
         </div>
-        <div class="contagem">
-            <div class="num">{{ $daysUntil }} <small>{{ $daysUntil === 1 ? 'dia' : 'dias' }}</small></div>
-            <div class="rot">{{ $daysUntil === 0 ? 'vence hoje' : 'faltam para vencer' }}</div>
+
+        <div class="regua-demo" x-data="reguaDemo(@js($reguaMonths), @js($reguaIndex))">
+            <div class="regua-head">
+                <h2>A régua do ano de {{ $year }}</h2>
+            </div>
+            <p class="sub">Clique num mês: o selo 20 desliza até ele.</p>
+            <div class="regua-scroll">
+                <div class="regua-track">
+                    @foreach ($reguaMonths as $i => $m)
+                        <button
+                            type="button"
+                            class="regua-cel {{ $m['status'] === 'pago' ? 'pago-ej' : '' }}"
+                            :aria-pressed="sel === {{ $i }} ? 'true' : 'false'"
+                            @click="pick({{ $i }})"
+                        >{{ $m['curto'] }}</button>
+                    @endforeach
+                    <span class="regua-carro" :style="carro" aria-hidden="true"><span class="regua-selo20">20</span></span>
+                </div>
+            </div>
+            <div class="regua-det" aria-live="polite">
+                <p class="det-mes" x-text="atual.nome"></p>
+                <p class="det-datas">
+                    <span>dia 20 cai <b x-text="atual.cai"></b></span>
+                    <template x-if="atual.desloca">
+                        <span> · guia vence <b class="avanca" x-text="atual.vence"></b></span>
+                    </template>
+                    <template x-if="!atual.desloca">
+                        <span> · vence no próprio dia</span>
+                    </template>
+                </p>
+                <div class="det-selo">
+                    <span class="selo st-pago" x-show="atual.status === 'pago'"><span class="ponto" aria-hidden="true"></span>Pago</span>
+                    <span class="selo st-vencendo" x-show="atual.status === 'proximo'"><span class="ponto" aria-hidden="true"></span>Próximo</span>
+                    <span class="selo st-aberto" x-show="atual.status === 'aberto'"><span class="ponto" aria-hidden="true"></span>Em aberto</span>
+                    <span class="det-exemplo">Exemplo</span>
+                </div>
+            </div>
+            <p class="regua-nota">Situações de exemplo — a régua do ano real fica no app.</p>
         </div>
-    </div>
-    <p class="lead">
-        O DAS vence todo dia 20 — e o Dia 20 mostra para qual dia útil ele vai.
-        <x-info-popover label="Sobre o dia útil do vencimento">
-            Quando o dia 20 cai no fim de semana ou no feriado, o vencimento vai para o próximo dia útil. Registre o pagamento quando pagar.
-        </x-info-popover>
-    </p>
-    <div class="acoes">
-        @if ($authBusiness)
-            <a class="btn" href="{{ $monthRoute }}">Registrar pagamento →</a>
-            <a class="btn btn-sec" href="{{ $yearRoute }}">Ver o ano</a>
-        @else
-            <a class="btn" href="{{ route('register') }}">Criar conta grátis →</a>
-            <a class="btn btn-sec" href="{{ route('login') }}">Entrar</a>
-        @endif
     </div>
 </section>
 
 <section class="secao wrap animar d1">
     <h2>O que vence agora</h2>
-    <p class="sub">Só o que está na sua frente. O resto do ano está na página do DAS.</p>
-    <div class="card">
+    <p class="sub">Só o que está na sua frente. O resto do ano está na régua acima.</p>
+    <div class="card card-regua">
         <div class="linha">
             <div>
                 <div class="o-que">DAS-MEI de {{ $dueMonthName }}</div>
@@ -153,23 +200,29 @@
 <section class="secao wrap">
     <h2>Como funciona</h2>
     <p class="sub">Três passos, sem jargão.</p>
-    <div class="passos">
-        <div class="passo">
-            <div class="n">1</div>
-            <h3>O DAS vence dia 20</h3>
-            <p>Todo mês. Se o dia 20 não for dia útil, vai para o próximo dia útil.</p>
-        </div>
-        <div class="passo">
-            <div class="n">2</div>
-            <h3>Você emite a guia no PGMEI</h3>
-            <p>Emita no PGMEI e pague por Pix ou boleto. Depois registre aqui.</p>
-        </div>
-        <div class="passo">
-            <div class="n">3</div>
-            <h3>O Dia 20 lembra do resto</h3>
-            <p>Teto do MEI, DASN em 31 de maio, relatório mensal e lembretes 3 dias antes e no dia.</p>
-        </div>
-    </div>
+    <ol class="lista-editorial">
+        <li>
+            <div class="n" aria-hidden="true">1</div>
+            <div>
+                <h3>O DAS vence dia 20</h3>
+                <p>Todo mês. Se o dia 20 não for dia útil, vai para o próximo dia útil.</p>
+            </div>
+        </li>
+        <li>
+            <div class="n" aria-hidden="true">2</div>
+            <div>
+                <h3>Você emite a guia no PGMEI</h3>
+                <p>Emita no PGMEI e pague por Pix ou boleto. Depois registre aqui.</p>
+            </div>
+        </li>
+        <li>
+            <div class="n" aria-hidden="true">3</div>
+            <div>
+                <h3>O Dia 20 lembra do resto</h3>
+                <p>Teto do MEI, DASN em 31 de maio, relatório mensal e lembretes 3 dias antes e no dia.</p>
+            </div>
+        </li>
+    </ol>
 </section>
 
 <section class="secao wrap">

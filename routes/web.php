@@ -60,6 +60,35 @@ Route::get('/', function () {
 
     $daysUntil = max(0, (int) $now->startOfDay()->diffInDays($effectiveDue->startOfDay(), false));
 
+    // Régua dos 12 meses para a prova interativa da landing (datas reais do calendário;
+    // a situação de cada mês é exemplo rotulado, pois a landing não tem pagamentos).
+    $reguaMonths = [];
+    $reguaIndex = 0;
+    $thisMonth = (int) $now->format('n');
+    foreach ($obligations as $ob) {
+        if ($ob->kind !== ObligationKind::Das) {
+            continue;
+        }
+        $nominal = CarbonImmutable::instance($ob->nominalDueDate);
+        $month = (int) $nominal->format('n');
+        $effective = $ob->fallsOnNonBusinessDay
+            ? CarbonImmutable::instance($ob->nextBusinessDay)
+            : $nominal;
+        $status = $month < $thisMonth ? 'pago' : 'aberto';
+        if ($nextDas !== null && $nominal->isSameDay(CarbonImmutable::instance($nextDas->nominalDueDate))) {
+            $status = 'proximo';
+            $reguaIndex = count($reguaMonths);
+        }
+        $reguaMonths[] = [
+            'nome' => MeiReference::monthName($month),
+            'curto' => MeiReference::monthShort($month),
+            'cai' => MeiReference::weekdayName($nominal),
+            'desloca' => (bool) $ob->fallsOnNonBusinessDay,
+            'vence' => MeiReference::formatShortDate($effective),
+            'status' => $status,
+        ];
+    }
+
     return view('welcome', [
         'now' => $now,
         'year' => $year,
@@ -67,6 +96,8 @@ Route::get('/', function () {
         'effectiveDue' => $effectiveDue,
         'daysUntil' => $daysUntil,
         'guideLabel' => MeiReference::formatBrl(MeiReference::dasAmountCents('servicos')),
+        'reguaMonths' => $reguaMonths,
+        'reguaIndex' => $reguaIndex,
     ]);
 })->name('home');
 
