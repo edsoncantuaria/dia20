@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Organizador de NFS-e (2026-12-14)
+
+- **Upload de XML de NFS-e já emitida** em Notas fiscais: parser testado dos layouts Nacional (`infNFSe` + DPS) e ABRASF municipal, com fixtures sintéticas em `fixtures/nfse/` (3 válidas — tomador PJ e PF — e 1 inválida).
+- **Estado "revisar"** para XML que não parseia ou sem valor/competência: guardado com o motivo, completável na tela de detalhe, sem entrar no faturamento até organizar.
+- **Busca e filtro** por número, tomador, CNPJ/CPF e serviço, com combobox de situação; **detalhe** com tomador, ISS, valor líquido, código de verificação e download do XML; totais de valor e ISS da competência.
+- **Vínculo com o faturamento** sem duplicar: dedupe pelo hash do arquivo e reaproveitamento de registro manual igual (número + valor + mês).
+- `LEGAL.md` novo: não é emissor, sem conexão com prefeitura/portal nacional, schema extraído documentado.
+
+
 ### Diferenciação visual — v3 restaurada (2026-12-13)
 
 - Landing em herói-pôster vinho com "20" gigante e régua interativa dos 12 meses (selo desliza para o dia útil); app de volta à pedra + vinho + Space Grotesk/IBM Plex Mono, selos sem verde.

@@ -29,7 +29,7 @@ Stone-and-wine interface (background `#F5F4F0`, wine `#7E2231` as the single act
 
 ## What it is
 
-Dia 20 calculates MEI obligations for the year based on the business opening date, shows nominal and shifted business-day due dates (e.g. `20 → 22`), tracks payments, lists overdue DAS guides with an installment simulator (`/negocio/{business}/parcelamento`), monitors monthly gross revenue against the R$ 81,000 MEI limit (with 80% / 100% / 120% alerts), records cashflow (income and expenses), organizes DASN-SIMEI (May 31) and IRPF (May 29, 2026) checklists, logs NFS-e invoices, checks CNPJ status, and exports `.ics`, `.csv`, JSON, and PDF reports.
+Dia 20 calculates MEI obligations for the year based on the business opening date, shows nominal and shifted business-day due dates (e.g. `20 → 22`), tracks payments, lists overdue DAS guides with an installment simulator (`/negocio/{business}/parcelamento`), monitors monthly gross revenue against the R$ 81,000 MEI limit (with 80% / 100% / 120% alerts), records cashflow (income and expenses), organizes DASN-SIMEI (May 31) and IRPF (May 29, 2026) checklists, organizes issued NFS-e XML files (National and ABRASF layouts, "review" state for unparseable files, search, detail with taker and ISS, monthly totals linked to revenue; synthetic fixtures in `fixtures/nfse/`, limits in `LEGAL.md`), checks CNPJ status, and exports `.ics`, `.csv`, JSON, and PDF reports.
 
 ### Overdue DAS installment rules (official reference)
 
@@ -57,6 +57,7 @@ Expected output of `composer check`:
 ## What it validates
 
 - **Obligations and limits**: due-date rules (`tests/Unit/Domain/Obligations`) and the annual revenue limit (`tests/Unit/Domain/RevenueLimitTest.php`), plus monthly revenue sync and detailed entries (`tests/Feature/RevenueTest.php`).
+- **NFS-e organizer**: National/ABRASF XML parser with synthetic fixtures (3 valid, 1 invalid landing in "review"), hash dedupe, taker/ISS extraction, search/detail and revenue linking without duplicates (`tests/Unit/NfseXmlParserTest.php`, `tests/Feature/NfseOrganizerTest.php`).
 - **Cashflow and v3 screens**: expenses CRUD, quick revenues, DASN May 31 rule, NFS-e log, documents, server-generated PDF binaries (`%PDF-1.4`), credit simulator, and IRPF simulation (`tests/Feature/FinancialTest.php`, `tests/Feature/V3ScreensTest.php`).
 - **Brazilian documents**: CNPJ validation and lookup handling (`tests/Unit/Rules/CnpjTest.php`, `tests/Feature/CnpjLookupTest.php`).
 - **Reminders and exports**: reminder command, DASN/eSocial preferences, and `.ics`/`.csv`/JSON/PDF exports (`tests/Feature/SendRemindersCommandTest.php`, `tests/Feature/ExportTest.php`, `tests/Feature/PreferencesAndAccountTest.php`).
