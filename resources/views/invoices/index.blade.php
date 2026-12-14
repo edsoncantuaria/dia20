@@ -10,9 +10,9 @@
 <div class="wrap">
     <section class="pagina animar">
         <p class="eyebrow">Notas fiscais · {{ $monthLower }} de {{ $year }}</p>
-        <h1>Suas notas, registradas.</h1>
+        <h1>Notas fiscais, organizadas.</h1>
         <p class="lead">
-            O registro do que você já emitiu.
+            Emissão no portal oficial; organização do XML e do registro manual aqui.
             <x-info-popover label="Onde emitir a NFS-e">
                 A NFS-e oficial é emitida no portal do governo (Emissor Nacional). O registro aqui alimenta o faturamento do mês.
             </x-info-popover>
@@ -33,9 +33,9 @@
             </div>
             <div class="passo">
                 <div class="n">3</div>
-                <h2>Registre aqui</h2>
+                <h2>Organize aqui</h2>
                 <p>
-                    Anote a nota abaixo.
+                    Envie o XML abaixo ou registre manualmente.
                     <x-info-popover label="Quando a nota é obrigatória">
                         Venda para pessoa física: a nota é opcional, salvo se o cliente pedir. Para empresa (PJ), é obrigatória.
                     </x-info-popover>
@@ -43,6 +43,8 @@
             </div>
         </div>
     </section>
+
+    @include('invoices._documents')
 
     <form class="card form-rapido form-nota animar d1" method="POST" action="{{ route('invoices.store', $business) }}">
         @csrf

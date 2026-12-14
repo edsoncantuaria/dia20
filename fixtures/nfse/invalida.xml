@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética inválida de propósito: XML quebrado, deve cair em "revisar". -->
+<CompNfse>
+  <Nfse>
+    <InfNfse>
+      <Numero>999</Numero>
+      <Servico>
+        <Valores>
+          <ValorServicos>100.00</ValorServicos>
+        </Valores>
+      </Servico>
+    </InfNfse>
+  </Nfse>
+</CompNfseQuebrado>

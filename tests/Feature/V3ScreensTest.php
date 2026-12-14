@@ -53,7 +53,7 @@ class V3ScreensTest extends TestCase
 
         $index = $this->actingAs($user)->get(route('invoices.index', ['business' => $business, 'ano' => 2026, 'mes' => 5]));
         $index->assertOk();
-        $index->assertSee('Suas notas, registradas.');
+        $index->assertSee('Notas fiscais, organizadas.');
         $index->assertSee('Consultoria visual');
         $index->assertSee('R$ 1.800,00');
     }

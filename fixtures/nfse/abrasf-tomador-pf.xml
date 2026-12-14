@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética, sem nota real: ABRASF com tomador pessoa física fictício. -->
+<CompNfse xmlns="http://www.abrasf.org.br/nfse.xsd">
+  <Nfse>
+    <InfNfse>
+      <Numero>108</Numero>
+      <CodigoVerificacao>EF56-GH78</CodigoVerificacao>
+      <DataEmissao>2026-05-22T16:40:00</DataEmissao>
+      <Competencia>2026-05-01</Competencia>
+      <Servico>
+        <Valores>
+          <ValorServicos>450.00</ValorServicos>
+          <ValorIss>9.00</ValorIss>
+          <ValorLiquidoNfse>441.00</ValorLiquidoNfse>
+        </Valores>
+        <ItemListaServico>14.01</ItemListaServico>
+        <Discriminacao>Ajuste e barra de calças</Discriminacao>
+      </Servico>
+      <PrestadorServico>
+        <IdentificacaoPrestador>
+          <Cnpj>12345678000195</Cnpj>
+        </IdentificacaoPrestador>
+        <RazaoSocial>Ateliê Fictício de Costura MEI</RazaoSocial>
+      </PrestadorServico>
+      <TomadorServico>
+        <IdentificacaoTomador>
+          <CpfCnpj>
+            <Cpf>52998224725</Cpf>
+          </CpfCnpj>
+        </IdentificacaoTomador>
+        <RazaoSocial>Maria Exemplo da Silva</RazaoSocial>
+      </TomadorServico>
+    </InfNfse>
+  </Nfse>
+</CompNfse>

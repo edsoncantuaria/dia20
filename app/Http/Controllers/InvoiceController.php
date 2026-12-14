@@ -7,6 +7,7 @@ use App\Domain\Revenue\RevenueActivity;
 use App\Domain\Revenue\RevenueInvoice;
 use App\Http\Requests\StoreInvoiceRequest;
 use App\Models\Business;
+use App\Models\NfseDocument;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,43 @@ class InvoiceController extends Controller
             ->whereMonth('received_on', $month)
             ->sum('amount_cents');
 
+        $search = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('situacao', 'todas');
+        if (! in_array($status, ['todas', NfseDocument::STATUS_ORGANIZADA, NfseDocument::STATUS_REVISAR], true)) {
+            $status = 'todas';
+        }
+
+        $documentsQuery = $business->nfseDocuments()->orderByDesc('competence_on')->orderByDesc('id');
+        if ($status !== 'todas') {
+            $documentsQuery->where('status', $status);
+        }
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $digits = preg_replace('/\D/', '', $search) ?? '';
+            $documentsQuery->where(function ($query) use ($like, $digits) {
+                $query->where('number', 'like', $like)
+                    ->orWhere('taker_name', 'like', $like)
+                    ->orWhere('service_description', 'like', $like)
+                    ->orWhere('original_filename', 'like', $like);
+                if ($digits !== '') {
+                    $query->orWhere('taker_document', 'like', '%'.$digits.'%');
+                }
+            });
+        } else {
+            // Competência do mês em tela; "revisar" sem competência aparece sempre,
+            // para nenhum XML enviado ficar escondido em outro mês.
+            $documentsQuery->where(function ($query) use ($year, $month) {
+                $query->where(function ($inner) use ($year, $month) {
+                    $inner->whereYear('competence_on', $year)->whereMonth('competence_on', $month);
+                })->orWhere(function ($inner) {
+                    $inner->where('status', NfseDocument::STATUS_REVISAR)->whereNull('competence_on');
+                });
+            });
+        }
+
+        $documents = $documentsQuery->get();
+        $organized = $documents->where('status', NfseDocument::STATUS_ORGANIZADA);
+
         return view('invoices.index', [
             'business' => $business,
             'year' => $year,
@@ -50,6 +88,12 @@ class InvoiceController extends Controller
             'invoices' => $invoices,
             'totalInvoices' => $totalInvoices,
             'totalMonthRevenue' => $totalMonthRevenue,
+            'documents' => $documents,
+            'documentsTotal' => (int) $organized->sum('amount_cents'),
+            'documentsIssTotal' => (int) $organized->sum('iss_cents'),
+            'reviewCount' => $business->nfseDocuments()->where('status', NfseDocument::STATUS_REVISAR)->count(),
+            'search' => $search,
+            'status' => $status,
             'now' => $now,
         ]);
     }

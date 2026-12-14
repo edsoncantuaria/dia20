@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fixture sintética, sem nota real: layout NFS-e Nacional (infNFSe + DPS). -->
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse">
+  <infNFSe Id="NFS330455712345678000195000000000042260601">
+    <nNFSe>42</nNFSe>
+    <dhProc>2026-06-10T14:32:00-03:00</dhProc>
+    <xLocEmi>Niterói</xLocEmi>
+    <valores>
+      <vServ>1500.00</vServ>
+      <vISSQN>30.00</vISSQN>
+      <vLiq>1470.00</vLiq>
+    </valores>
+    <DPS>
+      <infDPS>
+        <dhEmi>2026-06-10T14:30:00-03:00</dhEmi>
+        <dCompet>2026-06-01</dCompet>
+        <prest>
+          <CNPJ>12345678000195</CNPJ>
+          <xNome>Ateliê Fictício de Costura MEI</xNome>
+        </prest>
+        <toma>
+          <CNPJ>11222333000181</CNPJ>
+          <xNome>Padaria do Cedro LTDA</xNome>
+        </toma>
+        <serv>
+          <cServ>
+            <cTribNac>1401</cTribNac>
+            <xDescServ>Confecção de uniformes sob medida</xDescServ>
+          </cServ>
+        </serv>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+</NFSe>

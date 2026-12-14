@@ -1534,6 +1534,32 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 @media (max-width: 720px) { .regua-ano { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
+
+/* ---------- organizador de NFS-e (#53) ---------- */
+.upload-nota { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin-bottom: 20px; }
+.upload-nota .campo { margin-bottom: 0; flex: 1 1 280px; }
+.upload-nota input[type="file"] { padding: 9px 12px; font-size: 14.5px; }
+.busca-notas { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 16px; }
+.busca-notas .campo { margin-bottom: 0; }
+.busca-notas .campo-busca { flex: 1 1 240px; }
+.busca-notas .campo label { font-size: 13px; }
+.busca-notas input[type="search"] {
+    width: 100%; padding: 10px 12px; font-size: 14.5px;
+    border: 1.5px solid var(--line-strong); border-radius: 9px;
+    background: var(--surface); color: var(--ink);
+}
+.ficha-nota { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 36px; }
+.ficha-nota .linha .rot { color: var(--muted); font-size: 14.5px; }
+.ficha-nota .linha .val { margin-left: auto; font-weight: 600; font-size: 15px; text-align: right; overflow-wrap: anywhere; }
+.ficha-nota .linha .val.mono { font-family: var(--font-mono); font-weight: 500; }
+.form-completar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.form-completar .campo-largo { grid-column: 1 / -1; }
+.acoes-nota { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+@media (max-width: 720px) {
+    .ficha-nota, .form-completar { grid-template-columns: 1fr; }
+    .upload-nota .btn, .busca-notas .btn { width: 100%; }
+}
+
 /* ---------- impressão ---------- */
 @page { size: A4; margin: 14mm; }
 @media print {

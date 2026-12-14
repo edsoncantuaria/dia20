@@ -17,6 +17,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinancialController;
 use App\Http\Controllers\InstallmentController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\NfseDocumentController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReminderPreferenceController;
 use App\Http\Controllers\ReportController;
@@ -185,6 +186,16 @@ Route::middleware('auth')->group(function () {
         ->name('invoices.index');
     Route::post('/negocio/{business}/notas', [InvoiceController::class, 'store'])
         ->name('invoices.store');
+    Route::post('/negocio/{business}/notas/xml', [NfseDocumentController::class, 'store'])
+        ->name('invoices.documents.store');
+    Route::get('/negocio/{business}/notas/{document}', [NfseDocumentController::class, 'show'])
+        ->name('invoices.documents.show');
+    Route::put('/negocio/{business}/notas/{document}', [NfseDocumentController::class, 'complete'])
+        ->name('invoices.documents.complete');
+    Route::get('/negocio/{business}/notas/{document}/xml', [NfseDocumentController::class, 'downloadXml'])
+        ->name('invoices.documents.xml');
+    Route::delete('/negocio/{business}/notas/{document}', [NfseDocumentController::class, 'destroy'])
+        ->name('invoices.documents.destroy');
 
     Route::get('/negocio/{business}/documentos', [DocumentController::class, 'index'])
         ->name('documents.index');
