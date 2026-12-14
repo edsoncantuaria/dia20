@@ -1,4 +1,7 @@
 import Alpine from 'alpinejs';
+import { initMorphChevrons } from './morph-chevron';
+
+initMorphChevrons();
 import { registerCalculators } from './calculators';
 
 window.Alpine = Alpine;

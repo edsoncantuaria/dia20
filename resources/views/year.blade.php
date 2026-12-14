@@ -72,7 +72,7 @@
     <div class="controles animar d1">
         <div class="combobox ano-combobox" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
             <button type="button" class="combobox-btn" aria-haspopup="listbox" :aria-expanded="open ? 'true' : 'false'" aria-label="Ano {{ $year }}" @click="open = !open">
-                <span>{{ $year }}</span><span aria-hidden="true">▾</span>
+                <span>{{ $year }}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path data-morph-chev d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <div class="combobox-pop" role="listbox" aria-label="Ano" x-show="open" x-cloak>
                 @foreach ([$year - 1, $year, $year + 1] as $optionYear)
