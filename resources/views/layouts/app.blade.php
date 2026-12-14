@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#F5F4F0">
     <meta name="description" content="{{ $description ?? 'O Dia 20 ajuda o MEI a acompanhar o próximo vencimento do DAS-MEI, o teto de faturamento, a DASN-SIMEI e o Imposto de Renda sem susto.' }}">
     <meta property="og:title" content="{{ isset($title) ? $title.' — '.config('app.name') : config('app.name').' — O próximo vencimento do MEI, sem susto' }}">
     <meta property="og:description" content="{{ $description ?? 'O DAS vence todo dia 20. Acompanhe vencimentos, teto MEI, DASN e fluxo de caixa em um só lugar.' }}">
@@ -27,7 +27,7 @@
                 var theme = stored === 'dark' || stored === 'light' ? stored : (prefersDark ? 'dark' : 'light');
                 document.documentElement.dataset.theme = theme;
                 var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', theme === 'dark' ? '#141619' : '#FFFFFF');
+                if (meta) meta.setAttribute('content', theme === 'dark' ? '#171514' : '#F5F4F0');
             } catch (e) {}
         })();
     </script>
