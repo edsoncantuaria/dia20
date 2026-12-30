@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Acento vermelho-tijolo (2026-12-30)
+
+- Acento rosa-tinta `#9D174D` trocado por vermelho-tijolo `#8C3A12` nos temas claro e escuro, no favicon e no manifesto.
+
 ### Consulta de CNPJ completa (2026-12-14)
 
 - **CNAE no retorno e na tela:** a consulta (BrasilAPI, dados públicos da Receita, cache de 24h) passa a devolver CNAE principal e secundários, abertura, natureza jurídica, porte e opção pelo MEI/Simples — só campos que a fonte realmente entrega.

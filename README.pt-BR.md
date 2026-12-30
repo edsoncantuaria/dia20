@@ -42,9 +42,9 @@ Para o MEI que precisa de quatro respostas rápidas: o que vence agora, quanto f
 
 ## Identidade
 
-- **Direção visual:** v3 "Só o dia 20" — pedra `#F5F4F0`, vinho `#7E2231` como única cor de ação, Space Grotesk + Inter + IBM Plex Mono, bloco-pôster vinho com 20 gigante e régua interativa dos 12 meses na landing (com modo escuro coerente em `data-theme="dark"`). Detalhes em [`docs/identidade.md`](docs/identidade.md).
+- **Direção visual:** v3 "Só o dia 20" — pedra `#F5F4F0`, tijolo `#8C3A12` como única cor de ação, Space Grotesk + Inter + IBM Plex Mono, bloco-pôster tijolo com 20 gigante e régua interativa dos 12 meses na landing (com modo escuro coerente em `data-theme="dark"`). Detalhes em [`docs/identidade.md`](docs/identidade.md).
 - **Tipografia auto-hospedada:** Inter 13px na interface, títulos 16–18px/600 e números tabulares.
-- **Estados acessíveis:** selos sem verde, sempre palavra + forma (pago em tinta sólida, atrasado em vinho sólido, vencendo em contorno vinho, em aberto em contorno cinza).
+- **Estados acessíveis:** selos sem verde, sempre palavra + forma (pago em tinta sólida, atrasado em tijolo sólido, vencendo em contorno tijolo, em aberto em contorno cinza).
 - **Design limpo:** sem grade de calendário mensal e sem blocos longos de texto inline; explicações vivem em popovers `ⓘ` (abre ao clicar, fecha fora ou com `Esc`; vira painel inferior no celular).
 - **Regra da DASN:** exibida sempre como **31 de maio**, com popover pedindo confirmação no portal oficial ou com um contador quando cair em fim de semana.
 

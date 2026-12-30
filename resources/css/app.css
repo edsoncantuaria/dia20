@@ -19,7 +19,7 @@
 }
 
 /* Dia 20 — folha de calendário de papel.
-   Papel #F6F3EE, tinta #1C1916, rosa-tinta #9D174D como única cor de ação.
+   Papel #F6F3EE, tinta #1C1916, vermelho-tijolo #8C3A12 como única cor de ação.
    Pago = selo de tinta sólido (nunca verde). Sem grade de calendário mensal. */
 
 :root {
@@ -34,12 +34,12 @@
     --muted: #5C564E;
     --line: #E0DAD0;
     --line-strong: #C4BCAF;
-    --accent: #9D174D;
-    --accent-btn: #9D174D;
-    --accent-btn-hover: #7A123C;
-    --accent-deep: #7A123C;
-    --accent-soft: #F8E8EF;
-    --accent-line: #E8BFD0;
+    --accent: #8C3A12;
+    --accent-btn: #8C3A12;
+    --accent-btn-hover: #6B2E0E;
+    --accent-deep: #6B2E0E;
+    --accent-soft: #F6E6DA;
+    --accent-line: #E4C4AE;
     --r-ctl: 3px;
     --radius: 4px;
     --barra: 64px;
@@ -60,12 +60,12 @@
     --muted: #ADA598;
     --line: #38332D;
     --line-strong: #564F46;
-    --accent: #EC8BB0;
-    --accent-btn: #9D174D;
-    --accent-btn-hover: #B31F5B;
-    --accent-deep: #F4AECA;
-    --accent-soft: #35171F;
-    --accent-line: #6E2F47;
+    --accent: #E7A57A;
+    --accent-btn: #8C3A12;
+    --accent-btn-hover: #A34A1C;
+    --accent-deep: #F0B48A;
+    --accent-soft: #3A2418;
+    --accent-line: #6E452C;
 }
 
 @layer base {
