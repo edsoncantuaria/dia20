@@ -12,10 +12,10 @@ enum ObligationStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Em aberto',
-            self::DueSoon => 'Vence em 7 dias',
-            self::Overdue => 'Atrasado',
-            self::Paid => 'Pago',
+            self::Open => __('Em aberto'),
+            self::DueSoon => __('Vence em 7 dias'),
+            self::Overdue => __('Atrasado'),
+            self::Paid => __('Pago'),
         };
     }
 }

@@ -21,12 +21,12 @@ class DocumentController extends Controller
 
         $ageParts = [];
         if ($diff->y > 0) {
-            $ageParts[] = $diff->y.' '.($diff->y === 1 ? 'ano' : 'anos');
+            $ageParts[] = $diff->y.' '.($diff->y === 1 ? __('ano') : __('anos'));
         }
         if ($diff->m > 0) {
-            $ageParts[] = $diff->m.' '.($diff->m === 1 ? 'mês' : 'meses');
+            $ageParts[] = $diff->m.' '.($diff->m === 1 ? __('mês') : __('meses'));
         }
-        $ageLabel = $ageParts !== [] ? implode(' e ', $ageParts) : 'menos de 1 mês';
+        $ageLabel = $ageParts !== [] ? implode(' '.__('e').' ', $ageParts) : __('menos de 1 mês');
 
         $obligations = $business->obligationsForYear($now->year);
         $payments = $business->payments()->get();

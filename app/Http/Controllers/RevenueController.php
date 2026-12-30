@@ -73,7 +73,7 @@ class RevenueController extends Controller
 
         return redirect()
             ->route('revenues.index', ['business' => $business, 'year' => $year])
-            ->with('status', 'Receita registrada.');
+            ->with('status', __('Receita registrada.'));
     }
 
     public function syncMonthly(Request $request, Business $business, int $year): RedirectResponse
@@ -126,7 +126,7 @@ class RevenueController extends Controller
                     'amount_cents' => $targetCents - $currentCents,
                     'activity' => $activity,
                     'invoice' => RevenueInvoice::SemNota,
-                    'note' => 'Ajuste mensal de '.strtolower(MeiReference::monthName($month)),
+                    'note' => __('Ajuste mensal de :month', ['month' => MeiReference::monthInline($month)]),
                 ]);
                 $updated++;
             } else {
@@ -141,14 +141,14 @@ class RevenueController extends Controller
                         'amount_cents' => $targetCents,
                         'activity' => $activity,
                         'invoice' => RevenueInvoice::SemNota,
-                        'note' => 'Receita consolidada de '.strtolower(MeiReference::monthName($month)),
+                        'note' => __('Receita consolidada de :month', ['month' => MeiReference::monthInline($month)]),
                     ]);
                 }
                 $updated++;
             }
         }
 
-        $message = $updated > 0 ? 'Valores mensais atualizados.' : 'Nenhuma alteração para salvar.';
+        $message = $updated > 0 ? __('Valores mensais atualizados.') : __('Nenhuma alteração para salvar.');
 
         return redirect()
             ->route('revenues.index', ['business' => $business, 'year' => $year])
@@ -165,7 +165,7 @@ class RevenueController extends Controller
 
         return redirect()
             ->route('revenues.index', ['business' => $business, 'year' => $year])
-            ->with('status', 'Receita removida.');
+            ->with('status', __('Receita removida.'));
     }
 
     public function csv(Business $business, int $year): StreamedResponse
@@ -189,8 +189,8 @@ class RevenueController extends Controller
             }
 
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Relatório mensal de receitas brutas - '.$year], ';');
-            fputcsv($out, ['Mês', 'Comércio/indústria com nota (R$)', 'Comércio/indústria sem nota (R$)', 'Serviços com nota (R$)', 'Serviços sem nota (R$)', 'Total do mês (R$)'], ';');
+            fputcsv($out, [__('Relatório mensal de receitas brutas').' - '.$year], ';');
+            fputcsv($out, [__('Mês'), __('Comércio/indústria com nota (R$)'), __('Comércio/indústria sem nota (R$)'), __('Serviços com nota (R$)'), __('Serviços sem nota (R$)'), __('Total do mês (R$)')], ';');
 
             foreach ($summary['months'] as $month) {
                 fputcsv($out, [
@@ -204,7 +204,7 @@ class RevenueController extends Controller
             }
 
             fputcsv($out, [
-                'Total do ano',
+                __('Total do ano'),
                 $this->formatBrl($summary['commerce_with']),
                 $this->formatBrl($summary['commerce_without']),
                 $this->formatBrl($summary['services_with']),

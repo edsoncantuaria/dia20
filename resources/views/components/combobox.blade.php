@@ -21,7 +21,7 @@
         class="combobox-btn"
         aria-haspopup="listbox"
         :aria-expanded="open ? 'true' : 'false'"
-        :aria-label="{{ $model ? "'".$label.": ' + ".$model." + 'x'" : "'".$label.": ' + label" }}"
+        :aria-label="{{ \Illuminate\Support\Js::from($label.': ') }} + {{ $model ? $model." + 'x'" : 'label' }}"
         @click="open = !open"
     >
         <span @if ($model) x-text="({{ $model }} + 'x')" @else x-text="label" @endif>{{ $currentLabel }}</span>

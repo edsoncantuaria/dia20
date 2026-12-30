@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setTheme, assertNoHorizontalOverflow, runAxeStrict, loginAsDemo } from './helpers';
+import { setTheme, assertNoHorizontalOverflow, runAxeStrict, loginAsDemo, navTo } from './helpers';
 
 const v3Viewports = [
   { name: '1440', width: 1440, height: 900 },
@@ -26,7 +26,7 @@ for (const theme of ['light', 'dark'] as const) {
         ];
 
         for (const item of navLinks) {
-          await page.locator('header.topo nav').getByRole('link', { name: item.label, exact: true }).click();
+          await navTo(page, item.label);
           await page.waitForLoadState('networkidle');
           await expect(page.getByRole('heading', { name: item.heading })).toBeVisible();
           await assertNoHorizontalOverflow(page);
@@ -35,15 +35,14 @@ for (const theme of ['light', 'dark'] as const) {
         }
 
         const maisItems = [
-          { text: 'Notas fiscais', heading: 'Suas notas, registradas.' },
+          { text: 'Notas fiscais', heading: 'Notas fiscais, organizadas.' },
           { text: 'Documentos', heading: 'Os papéis do MEI, num só lugar.' },
           { text: 'Relatórios', heading: 'Os números, prontos pro contador.' },
           { text: 'Imposto de Renda', heading: 'O MEI também declara IRPF.' },
         ];
 
         for (const item of maisItems) {
-          await page.locator('#menu-mais summary').click();
-          await page.locator('#menu-mais .menu').getByRole('link', { name: new RegExp(item.text) }).click();
+          await navTo(page, item.text);
           await page.waitForLoadState('networkidle');
           await expect(page.getByRole('heading', { name: item.heading })).toBeVisible();
           await assertNoHorizontalOverflow(page);
@@ -74,8 +73,7 @@ test.describe('interações v3 (financeiro, simulador, imposto)', () => {
   test('imposto de renda recalcula isenta x tributável e muda veredito', async ({ page }) => {
     await setTheme(page, 'light');
     await loginAsDemo(page);
-    await page.locator('#menu-mais summary').click();
-    await page.locator('#menu-mais .menu').getByRole('link', { name: /Imposto de Renda/ }).click();
+    await navTo(page, 'Imposto de Renda');
     await page.waitForLoadState('networkidle');
 
     await page.locator('#ir-faturamento').fill('80000,00');
@@ -95,7 +93,7 @@ test.describe('interações v3 (financeiro, simulador, imposto)', () => {
   test('financeiro registra despesa e remove pelo modal', async ({ page }) => {
     await setTheme(page, 'light');
     await loginAsDemo(page);
-    await page.locator('header.topo nav').getByRole('link', { name: 'Financeiro', exact: true }).click();
+    await navTo(page, 'Financeiro');
     await page.waitForLoadState('networkidle');
 
     await page.getByRole('button', { name: 'Novo lançamento' }).click();

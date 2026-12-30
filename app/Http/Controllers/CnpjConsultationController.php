@@ -43,7 +43,7 @@ class CnpjConsultationController extends Controller
         $request->validate([
             'cnpj' => ['required', 'string', 'max:18'],
         ], [
-            'cnpj.required' => 'Informe o CNPJ para consultar.',
+            'cnpj.required' => __('Informe o CNPJ para consultar.'),
         ]);
 
         $cnpj = (string) $request->input('cnpj');
@@ -51,19 +51,19 @@ class CnpjConsultationController extends Controller
             ->with('cnpj_consulted', $cnpj);
 
         if (! Cnpj::isValid($cnpj)) {
-            return $back->withErrors(['cnpj' => 'O CNPJ informado é inválido. Confira os dígitos verificadores.']);
+            return $back->withErrors(['cnpj' => __('O CNPJ informado é inválido. Confira os dígitos verificadores.')]);
         }
 
         try {
             $company = $lookup->find($cnpj);
         } catch (CnpjLookupUnavailable $e) {
             return $back->withErrors([
-                'cnpj' => $e->getMessage().' A consulta usa a BrasilAPI (dados públicos da Receita); tente de novo em alguns minutos.',
+                'cnpj' => $e->getMessage().' '.__('A consulta usa a BrasilAPI (dados públicos da Receita); tente de novo em alguns minutos.'),
             ]);
         }
 
         if ($company === null) {
-            return $back->withErrors(['cnpj' => 'CNPJ não encontrado na base pública da Receita Federal.']);
+            return $back->withErrors(['cnpj' => __('CNPJ não encontrado na base pública da Receita Federal.')]);
         }
 
         $history = collect($request->session()->get(self::HISTORY_KEY, []))
@@ -82,7 +82,7 @@ class CnpjConsultationController extends Controller
         $request->session()->put(self::HISTORY_KEY, $history);
         $request->session()->put(self::RESULT_KEY, $company);
 
-        return $back->with('status', 'Consulta registrada no histórico da sessão.');
+        return $back->with('status', __('Consulta registrada no histórico da sessão.'));
     }
 
     public function clearHistory(Request $request, Business $business): RedirectResponse
@@ -92,6 +92,6 @@ class CnpjConsultationController extends Controller
         $request->session()->forget([self::HISTORY_KEY, self::RESULT_KEY, 'cnpj_consulted']);
 
         return redirect()->route('cnpj.consultation', $business)
-            ->with('status', 'Histórico de consultas limpo.');
+            ->with('status', __('Histórico de consultas limpo.'));
     }
 }

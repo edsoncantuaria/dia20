@@ -43,19 +43,19 @@ class NfseOrganizer
 
             $missing = [];
             if (($parsed['amount_cents'] ?? 0) <= 0) {
-                $missing[] = 'valor do serviço';
+                $missing[] = __('valor do serviço');
             }
             if ($parsed['competence_on'] === null && $parsed['issued_on'] === null) {
-                $missing[] = 'competência ou data de emissão';
+                $missing[] = __('competência ou data de emissão');
             }
 
             if ($missing === []) {
                 $attributes['status'] = NfseDocument::STATUS_ORGANIZADA;
             } else {
-                $attributes['parse_error'] = 'Falta no XML: '.implode(' e ', $missing).'. Complete os dados para organizar.';
+                $attributes['parse_error'] = __('Falta no XML: :missing. Complete os dados para organizar.', ['missing' => implode(' '.__('e').' ', $missing)]);
             }
         } catch (NfseParseException $e) {
-            $attributes['parse_error'] = $e->getMessage();
+            $attributes['parse_error'] = __($e->getMessage());
         }
 
         $document = DB::transaction(function () use ($business, $attributes): NfseDocument {
@@ -103,7 +103,7 @@ class NfseOrganizer
         }
 
         $receivedOn = CarbonImmutable::parse($date->toDateString());
-        $note = trim(($document->service_description ?? 'Serviço prestado')
+        $note = trim(($document->service_description ?? __('Serviço prestado'))
             .($document->taker_name ? ' — '.$document->taker_name : ''));
 
         if ($document->revenue_id !== null) {

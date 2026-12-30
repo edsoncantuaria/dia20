@@ -50,9 +50,9 @@ class StoreExpenseRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'amount_cents.required' => 'Informe o valor da despesa.',
-            'amount_cents.min' => 'O valor da despesa deve ser maior que zero.',
-            'description.required' => 'Informe a descrição do lançamento.',
+            'amount_cents.required' => __('Informe o valor da despesa.'),
+            'amount_cents.min' => __('O valor da despesa deve ser maior que zero.'),
+            'description.required' => __('Informe a descrição do lançamento.'),
         ];
     }
 }

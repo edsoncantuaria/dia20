@@ -10,8 +10,8 @@ enum RevenueActivity: string
     public function label(): string
     {
         return match ($this) {
-            self::ComercioIndustria => 'Comércio / indústria',
-            self::Servicos => 'Serviços',
+            self::ComercioIndustria => __('Comércio / indústria'),
+            self::Servicos => __('Serviços'),
         };
     }
 }

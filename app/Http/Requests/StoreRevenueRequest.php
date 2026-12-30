@@ -68,8 +68,8 @@ class StoreRevenueRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'amount_cents.required' => 'Informe o valor da receita.',
-            'amount_cents.min' => 'O valor da receita deve ser maior que zero.',
+            'amount_cents.required' => __('Informe o valor da receita.'),
+            'amount_cents.min' => __('O valor da receita deve ser maior que zero.'),
         ];
     }
 }

@@ -22,6 +22,7 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       APP_ENV: 'testing',
+      APP_LOCALE: 'pt_BR',
       DB_DATABASE: 'database/e2e.sqlite',
       DIA20_RATE_LIMIT: '1000',
       APP_URL: 'http://127.0.0.1:18020',

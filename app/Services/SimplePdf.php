@@ -10,8 +10,9 @@ final class SimplePdf
      *
      * @param  list<string>  $lines
      */
-    public function render(string $title, array $lines, string $footer = 'Dia 20 — confira sempre os valores no portal oficial.'): string
+    public function render(string $title, array $lines, ?string $footer = null): string
     {
+        $footer ??= __('Dia 20 — confira sempre os valores no portal oficial.');
         $commands = [];
         $commands[] = 'BT /F1 16 Tf 54 764 Td ('.$this->encodeText($title).') Tj ET';
         $commands[] = '0.88 0.87 0.84 RG 0.8 w 54 752 m 558 752 l S';

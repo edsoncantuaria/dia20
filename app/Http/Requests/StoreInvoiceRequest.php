@@ -50,9 +50,9 @@ class StoreInvoiceRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'description.required' => 'Informe a descrição do serviço.',
-            'amount_cents.required' => 'Informe o valor da nota.',
-            'amount_cents.min' => 'O valor da nota deve ser maior que zero.',
+            'description.required' => __('Informe a descrição do serviço.'),
+            'amount_cents.required' => __('Informe o valor da nota.'),
+            'amount_cents.min' => __('O valor da nota deve ser maior que zero.'),
         ];
     }
 }

@@ -99,7 +99,7 @@ class SendReminders extends Command
                 continue;
             }
 
-            Mail::to($business->user->email)->send(new ObligationReminderMail($business, $items));
+            Mail::to($business->user)->send(new ObligationReminderMail($business, $items));
 
             foreach ($items as $item) {
                 ReminderLog::query()->create([

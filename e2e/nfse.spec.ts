@@ -1,14 +1,13 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
-import { assertNoHorizontalOverflow, loginAsDemo, runAxe } from './helpers';
+import { assertNoHorizontalOverflow, loginAsDemo, navTo, runAxe } from './helpers';
 
 test.describe('organizador de NFS-e', () => {
   test('upload de XML organiza, detalha e busca', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await loginAsDemo(page);
 
-    await page.getByText('Mais ▾').click();
-    await page.getByRole('link', { name: /Notas fiscais/ }).click();
+    await navTo(page, 'Notas fiscais');
     await expect(page.getByRole('heading', { name: 'Notas fiscais, organizadas.' })).toBeVisible();
 
     await page.locator('#nfse-xml').setInputFiles(path.join(process.cwd(), 'fixtures/nfse/nacional-valida.xml'));
@@ -16,7 +15,7 @@ test.describe('organizador de NFS-e', () => {
 
     await expect(page.getByRole('heading', { name: /NFS-e 42/ })).toBeVisible();
     await expect(page.getByText('Padaria do Cedro LTDA')).toBeVisible();
-    await expect(page.getByText('11.222.333/0001-81', { exact: true })).toBeVisible();
+    await expect(page.locator('#conteudo').getByText('11.222.333/0001-81', { exact: true })).toBeVisible();
     await expect(page.getByText('R$ 30,00')).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await page.waitForTimeout(700);
@@ -33,8 +32,7 @@ test.describe('organizador de NFS-e', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await loginAsDemo(page);
 
-    await page.getByText('Mais ▾').click();
-    await page.getByRole('link', { name: /Notas fiscais/ }).click();
+    await navTo(page, 'Notas fiscais');
 
     await page.locator('#nfse-xml').setInputFiles(path.join(process.cwd(), 'fixtures/nfse/invalida.xml'));
     await page.getByRole('button', { name: 'Organizar XML' }).click();

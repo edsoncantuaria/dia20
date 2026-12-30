@@ -40,3 +40,20 @@ export async function loginAsDemo(page: Page) {
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL(/\/ano\/\d{4}/);
 }
+
+/** Navega pela área logada: sidebar no desktop; barra inferior (com "Mais") no celular. */
+export async function navTo(page: Page, name: string) {
+  const sidebar = page.locator('.lateral-nav');
+  if (await sidebar.isVisible()) {
+    await sidebar.getByRole('link', { name, exact: true }).click();
+    return;
+  }
+  const bar = page.locator('.barra-inferior');
+  const direct = bar.getByRole('link', { name, exact: true });
+  if (await direct.isVisible()) {
+    await direct.click();
+    return;
+  }
+  await bar.locator('summary').click();
+  await bar.getByRole('link', { name, exact: true }).click();
+}

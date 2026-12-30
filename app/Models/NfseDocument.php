@@ -80,7 +80,7 @@ class NfseDocument extends Model
 
     public function statusLabel(): string
     {
-        return $this->isOrganizada() ? 'Organizada' : 'Revisar';
+        return $this->isOrganizada() ? __('Organizada') : __('Revisar');
     }
 
     public function takerDocumentFormatted(): ?string

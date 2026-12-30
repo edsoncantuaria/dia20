@@ -44,7 +44,7 @@ class BusinessController extends Controller
         ]);
 
         return redirect()->route('year.show', ['year' => now()->year])
-            ->with('status', 'MEI cadastrado. Você já pode acompanhar seus prazos.');
+            ->with('status', __('MEI cadastrado. Você já pode acompanhar seus prazos.'));
     }
 
     public function update(UpdateBusinessRequest $request, Business $business): RedirectResponse
@@ -53,6 +53,6 @@ class BusinessController extends Controller
 
         $business->update($request->validated());
 
-        return back()->with('status', 'Dados do negócio atualizados.');
+        return back()->with('status', __('Dados do negócio atualizados.'));
     }
 }

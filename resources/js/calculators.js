@@ -105,9 +105,9 @@ export function registerCalculators(Alpine) {
         despesasInput: initialDesp,
         atividade: initialAtv || 'servicos',
         taxas: {
-            servicos: { pct: 0.32, rot: '32% do faturamento (serviços)' },
-            comercio: { pct: 0.08, rot: '8% do faturamento (comércio)' },
-            transporte: { pct: 0.16, rot: '16% do faturamento (transporte de passageiros)' },
+            servicos: { pct: 0.32, rot: window.dia20T('32% do faturamento (serviços)') },
+            comercio: { pct: 0.08, rot: window.dia20T('8% do faturamento (comércio)') },
+            transporte: { pct: 0.16, rot: window.dia20T('16% do faturamento (transporte de passageiros)') },
         },
         limiteTributavel: 35584,
         limiteIsento: 200000,
@@ -119,14 +119,14 @@ export function registerCalculators(Alpine) {
         get percRot() { return this.taxas[this.atividade].rot; },
         get acima() { return this.isenta > this.limiteIsento || this.tributavel > this.limiteTributavel; },
         get vereditoTitulo() {
-            if (this.isenta > this.limiteIsento) return 'Acima de R$ 200.000,00 em rendimentos isentos';
-            if (this.tributavel > this.limiteTributavel) return 'Acima do limite de ' + formatBrlNumber(this.limiteTributavel);
-            return 'Abaixo do limite de ' + formatBrlNumber(this.limiteTributavel);
+            if (this.isenta > this.limiteIsento) return window.dia20T('Acima de R$ 200.000,00 em rendimentos isentos');
+            if (this.tributavel > this.limiteTributavel) return window.dia20T('Acima do limite de :value', { value: formatBrlNumber(this.limiteTributavel) });
+            return window.dia20T('Abaixo do limite de :value', { value: formatBrlNumber(this.limiteTributavel) });
         },
         get vereditoTexto() {
-            if (this.isenta > this.limiteIsento) return ' — isso também obriga a declarar o IRPF. Confira com um contador.';
-            if (this.tributavel > this.limiteTributavel) return ' — por este critério, você precisaria declarar o IRPF. Confira com um contador.';
-            return ' — por este critério, você não precisaria declarar. Some outras rendas tributáveis antes de decidir.';
+            if (this.isenta > this.limiteIsento) return window.dia20T(' — isso também obriga a declarar o IRPF. Confira com um contador.');
+            if (this.tributavel > this.limiteTributavel) return window.dia20T(' — por este critério, a declaração do IRPF é obrigatória. Confira com um contador.');
+            return window.dia20T(' — por este critério, a declaração não é obrigatória. Some outras rendas tributáveis antes de decidir.');
         },
         brl(v) { return formatBrlNumber(v); },
         formatInput(field) {

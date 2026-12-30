@@ -95,5 +95,6 @@ test('fluxo completo de recuperação de senha lendo o link do log', async ({ pa
   await page.getByLabel('Senha').fill(newPassword);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.waitForURL(/\/onboarding|\/ano\/\d{4}/);
-  await expect(page.getByRole('link', { name: /Sair|Conta/ }).or(page.getByRole('button', { name: /Sair/ })).first()).toBeVisible();
+  await page.locator('.conta-menu summary').click();
+  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
 });

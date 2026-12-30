@@ -50,30 +50,29 @@ final class MeiReference
     /** Frase com os três valores da guia, a partir da fonte única. */
     public static function dasGuideSummary(): string
     {
-        return sprintf(
-            'Em %d a guia custa %s (comércio), %s (serviços) ou %s (comércio e serviços).',
-            self::DAS_REFERENCE_YEAR,
-            self::formatBrl(self::dasAmountCents('comercio_industria')),
-            self::formatBrl(self::dasAmountCents('servicos')),
-            self::formatBrl(self::dasAmountCents('ambos')),
-        );
+        return __('Em :year a guia custa :commerce (comércio), :services (serviços) ou :both (comércio e serviços).', [
+            'year' => self::DAS_REFERENCE_YEAR,
+            'commerce' => self::formatBrl(self::dasAmountCents('comercio_industria')),
+            'services' => self::formatBrl(self::dasAmountCents('servicos')),
+            'both' => self::formatBrl(self::dasAmountCents('ambos')),
+        ]);
     }
 
     public static function activityLabel(string $activity): string
     {
         return match ($activity) {
-            'comercio_industria' => 'Comércio ou indústria',
-            'ambos' => 'Comércio e serviços',
-            default => 'Serviços',
+            'comercio_industria' => __('Comércio ou indústria'),
+            'ambos' => __('Comércio e serviços'),
+            default => __('Serviços'),
         };
     }
 
     public static function activityShortLabel(string $activity): string
     {
         return match ($activity) {
-            'comercio_industria' => 'comércio',
-            'ambos' => 'misto',
-            default => 'serviços',
+            'comercio_industria' => __('comércio'),
+            'ambos' => __('misto'),
+            default => __('serviços'),
         };
     }
 
@@ -88,18 +87,18 @@ final class MeiReference
     public static function monthName(int $month): string
     {
         return match ($month) {
-            1 => 'Janeiro',
-            2 => 'Fevereiro',
-            3 => 'Março',
-            4 => 'Abril',
-            5 => 'Maio',
-            6 => 'Junho',
-            7 => 'Julho',
-            8 => 'Agosto',
-            9 => 'Setembro',
-            10 => 'Outubro',
-            11 => 'Novembro',
-            12 => 'Dezembro',
+            1 => __('Janeiro'),
+            2 => __('Fevereiro'),
+            3 => __('Março'),
+            4 => __('Abril'),
+            5 => __('Maio'),
+            6 => __('Junho'),
+            7 => __('Julho'),
+            8 => __('Agosto'),
+            9 => __('Setembro'),
+            10 => __('Outubro'),
+            11 => __('Novembro'),
+            12 => __('Dezembro'),
             default => '',
         };
     }
@@ -107,18 +106,18 @@ final class MeiReference
     public static function monthShort(int $month): string
     {
         return match ($month) {
-            1 => 'jan',
-            2 => 'fev',
-            3 => 'mar',
-            4 => 'abr',
-            5 => 'mai',
-            6 => 'jun',
-            7 => 'jul',
-            8 => 'ago',
-            9 => 'set',
-            10 => 'out',
-            11 => 'nov',
-            12 => 'dez',
+            1 => __('jan'),
+            2 => __('fev'),
+            3 => __('mar'),
+            4 => __('abr'),
+            5 => __('mai'),
+            6 => __('jun'),
+            7 => __('jul'),
+            8 => __('ago'),
+            9 => __('set'),
+            10 => __('out'),
+            11 => __('nov'),
+            12 => __('dez'),
             default => '',
         };
     }
@@ -126,26 +125,26 @@ final class MeiReference
     public static function weekdayName(DateTimeInterface $date): string
     {
         return match ((int) $date->format('w')) {
-            0 => 'domingo',
-            1 => 'segunda-feira',
-            2 => 'terça-feira',
-            3 => 'quarta-feira',
-            4 => 'quinta-feira',
-            5 => 'sexta-feira',
-            default => 'sábado',
+            0 => __('domingo'),
+            1 => __('segunda-feira'),
+            2 => __('terça-feira'),
+            3 => __('quarta-feira'),
+            4 => __('quinta-feira'),
+            5 => __('sexta-feira'),
+            default => __('sábado'),
         };
     }
 
     public static function weekdayShort(DateTimeInterface $date): string
     {
         return match ((int) $date->format('w')) {
-            0 => 'dom',
-            1 => 'seg',
-            2 => 'ter',
-            3 => 'qua',
-            4 => 'qui',
-            5 => 'sex',
-            default => 'sáb',
+            0 => __('dom'),
+            1 => __('seg'),
+            2 => __('ter'),
+            3 => __('qua'),
+            4 => __('qui'),
+            5 => __('sex'),
+            default => __('sáb'),
         };
     }
 
@@ -154,33 +153,57 @@ final class MeiReference
         $dow = (int) $date->format('w');
 
         return match ($dow) {
-            6 => 'sábado',
-            0 => 'domingo',
-            default => 'feriado',
+            6 => __('sábado'),
+            0 => __('domingo'),
+            default => __('feriado'),
         };
     }
 
     public static function formatShortDate(DateTimeInterface $date): string
     {
-        return sprintf(
-            '%s, %d %s',
-            self::weekdayShort($date),
-            (int) $date->format('j'),
-            self::monthShort((int) $date->format('n')),
-        );
+        return __(':weekday, :day :month', [
+            'weekday' => self::weekdayShort($date),
+            'day' => (int) $date->format('j'),
+            'month' => self::monthShort((int) $date->format('n')),
+        ]);
+    }
+
+    /** Nome do mês como aparece no meio de uma frase (minúsculo em pt e es). */
+    public static function monthInline(int $month): string
+    {
+        $names = [1 => 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+        return __($names[$month] ?? '');
+    }
+
+    public static function formatDayMonth(DateTimeInterface $date): string
+    {
+        return __(':day de :month', [
+            'day' => (int) $date->format('j'),
+            'month' => self::monthInline((int) $date->format('n')),
+        ]);
+    }
+
+    public static function formatLongDate(DateTimeInterface $date): string
+    {
+        return __(':day de :month de :year', [
+            'day' => (int) $date->format('j'),
+            'month' => self::monthInline((int) $date->format('n')),
+            'year' => $date->format('Y'),
+        ]);
     }
 
     public static function competenceLabel(string $competence): string
     {
         if (preg_match('/^(\d{4})-(\d{2})$/', $competence, $m)) {
-            return strtolower(self::monthName((int) $m[2])).' de '.$m[1];
+            return __(':month de :year', ['month' => self::monthInline((int) $m[2]), 'year' => $m[1]]);
         }
 
-        return 'ano-calendário '.$competence;
+        return __('ano-calendário :year', ['year' => $competence]);
     }
 
     public static function dasnConfirmPopover(): string
     {
-        return 'O prazo oficial da DASN é 31 de maio. Quando cai no fim de semana, confirme no portal oficial ou com um contador antes de contar com o próximo dia útil — há quem afirme que o prazo da DASN não é prorrogado.';
+        return __('O prazo oficial da DASN é 31 de maio. Quando cai no fim de semana, confirme no portal oficial ou com um contador antes de contar com o próximo dia útil — há quem afirme que o prazo da DASN não é prorrogado.');
     }
 }

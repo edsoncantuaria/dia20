@@ -32,7 +32,7 @@ class PaymentController extends Controller
             ],
         );
 
-        return back()->with('status', 'Pagamento registrado.');
+        return back()->with('status', __('Pagamento registrado.'));
     }
 
     public function destroy(Business $business, Payment $payment): RedirectResponse
@@ -43,7 +43,7 @@ class PaymentController extends Controller
 
         $payment->delete();
 
-        return back()->with('status', 'Pagamento desfeito.');
+        return back()->with('status', __('Pagamento desfeito.'));
     }
 
     private function ensureObligationExists(Business $business, ObligationKind $kind, string $competence): void
@@ -58,7 +58,7 @@ class PaymentController extends Controller
             }
         }
 
-        abort(422, 'Obrigação inválida para este MEI.');
+        abort(422, __('Obrigação inválida para este MEI.'));
     }
 
     /**

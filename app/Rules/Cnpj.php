@@ -10,7 +10,7 @@ class Cnpj implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) && ! is_numeric($value)) {
-            $fail('O campo :attribute não é um CNPJ válido.');
+            $fail(__('O campo :attribute não é um CNPJ válido.'));
 
             return;
         }
@@ -18,19 +18,19 @@ class Cnpj implements ValidationRule
         $digits = preg_replace('/\D/', '', (string) $value) ?? '';
 
         if (strlen($digits) !== 14) {
-            $fail('O campo :attribute não é um CNPJ válido.');
+            $fail(__('O campo :attribute não é um CNPJ válido.'));
 
             return;
         }
 
         if (preg_match('/^(\d)\1{13}$/', $digits) === 1) {
-            $fail('O campo :attribute não é um CNPJ válido.');
+            $fail(__('O campo :attribute não é um CNPJ válido.'));
 
             return;
         }
 
         if (! self::checkDigits($digits)) {
-            $fail('O campo :attribute não é um CNPJ válido.');
+            $fail(__('O campo :attribute não é um CNPJ válido.'));
         }
     }
 

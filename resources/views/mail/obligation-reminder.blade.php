@@ -1,37 +1,37 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
 </head>
 <body style="font-family: sans-serif; color: #18181b;">
-    <h1>Dia 20 — lembrete de prazo</h1>
+    <h1>{{ __('Dia 20 — lembrete de prazo') }}</h1>
 
-    <p>Olá, {{ $business->user->name }}.</p>
-    <p>Este é um lembrete sobre obrigações do MEI <strong>{{ $business->name }}</strong> (CNPJ {{ $business->maskedCnpj() }}).</p>
+    <p>{{ __('Olá, :name.', ['name' => $business->user->name]) }}</p>
+    <p>{!! __('Lembrete sobre obrigações do MEI <strong>:business</strong> (CNPJ :cnpj).', ['business' => e($business->name), 'cnpj' => e($business->maskedCnpj())]) !!}</p>
 
     <ul>
         @foreach ($items as $item)
             @php $obligation = $item['obligation']; $days = $item['days']; @endphp
             <li>
                 <strong>{{ $obligation->kind->label() }}</strong>
-                — competência {{ $obligation->competence }}
-                — vence em {{ $obligation->dueDateLabel() }}
+                — {{ __('competência :competence', ['competence' => $obligation->competence]) }}
+                — {{ __('vence em :date', ['date' => $obligation->dueDateLabel()]) }}
                 @if ($days === 0)
-                    (hoje)
+                    ({{ __('hoje') }})
                 @elseif ($days === 1)
-                    (em 1 dia)
+                    ({{ __('em 1 dia') }})
                 @else
-                    (em {{ $days }} dias)
+                    ({{ __('em :days dias', ['days' => $days]) }})
                 @endif
                 @if ($obligation->fallsOnNonBusinessDay)
                     <br>
-                    Atenção: cai em dia sem expediente. Dia útil seguinte: {{ $obligation->nextBusinessDayLabel() }}.
-                    Recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.
+                    {{ __('Atenção: cai em dia sem expediente. Dia útil seguinte: :date.', ['date' => $obligation->nextBusinessDayLabel()]) }}
+                    {{ __('Recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.') }}
                 @endif
             </li>
         @endforeach
     </ul>
 
-    <p>O Dia 20 não substitui o PGMEI nem um contador. Confira sempre no portal oficial.</p>
+    <p>{{ __('O Dia 20 não substitui o PGMEI nem um contador. Confira sempre no portal oficial.') }}</p>
 </body>
 </html>

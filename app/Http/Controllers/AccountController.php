@@ -47,7 +47,7 @@ class AccountController extends Controller
             'password' => Hash::make($request->validated('password')),
         ]);
 
-        return back()->with('status', 'Senha atualizada.');
+        return back()->with('status', __('Senha atualizada.'));
     }
 
     public function destroy(DeleteAccountRequest $request): RedirectResponse
@@ -61,7 +61,7 @@ class AccountController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('status', 'Sua conta foi apagada.');
+        return redirect()->route('home')->with('status', __('Sua conta foi apagada.'));
     }
 
     public function export(Request $request): Response

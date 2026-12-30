@@ -6,6 +6,13 @@ import { registerCalculators } from './calculators';
 
 window.Alpine = Alpine;
 
+/** Tradução dos textos gerados no navegador; o dicionário vem do layout. */
+window.dia20T = (key, params = {}) => Object.entries(params).reduce(
+    (text, [name, value]) => text.replace(`:${name}`, value),
+    window.dia20I18n?.[key] ?? key,
+);
+const t = window.dia20T;
+
 function getStoredTheme() {
     try { return localStorage.getItem('dia20-theme'); } catch { return null; }
 }
@@ -15,7 +22,7 @@ function setStoredTheme(value) {
 function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#171514' : '#F5F4F0');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#181614' : '#F6F3EE');
 }
 
 Alpine.store('theme', {
@@ -30,7 +37,7 @@ Alpine.store('theme', {
         setStoredTheme(this.value);
     },
     label() {
-        return this.value === 'dark' ? 'Usar tema claro' : 'Usar tema escuro';
+        return this.value === 'dark' ? t('Usar tema claro') : t('Usar tema escuro');
     },
 });
 
@@ -38,18 +45,18 @@ Alpine.data('confirmDialog', () => ({
     open: false,
     title: '',
     message: '',
-    confirmLabel: 'Confirmar',
-    cancelLabel: 'Cancelar',
+    confirmLabel: t('Confirmar'),
+    cancelLabel: t('Cancelar'),
     danger: false,
     action: '',
     method: 'POST',
     fields: {},
     returnFocusTo: null,
     openDialog(config) {
-        this.title = config.title || 'Confirmar';
+        this.title = config.title || t('Confirmar');
         this.message = config.message || '';
-        this.confirmLabel = config.confirmLabel || 'Confirmar';
-        this.cancelLabel = config.cancelLabel || 'Cancelar';
+        this.confirmLabel = config.confirmLabel || t('Confirmar');
+        this.cancelLabel = config.cancelLabel || t('Cancelar');
         this.danger = !!config.danger;
         this.action = config.action || '';
         this.method = (config.method || 'POST').toUpperCase();
@@ -92,7 +99,7 @@ Alpine.data('payDialog', () => ({
         this.action = config.action;
         this.kind = config.kind;
         this.competence = config.competence;
-        this.label = config.label || 'Marcar como pago';
+        this.label = config.label || t('Marcar como pago');
         this.paidOn = config.paidOn || new Date().toISOString().slice(0, 10);
         this.amountDisplay = '';
         this.amountCents = '';
@@ -149,10 +156,16 @@ Alpine.data('revenueForm', (initialAmount = '') => ({
 Alpine.data('reguaDemo', (months, initial = 0) => ({
     months,
     sel: initial,
+    init() {
+        // O marcador parte de janeiro e desliza até o mês corrente; sem movimento se o sistema pedir.
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        this.sel = 0;
+        requestAnimationFrame(() => requestAnimationFrame(() => { this.sel = initial; }));
+    },
     pick(index) { this.sel = index; },
     get atual() { return this.months[this.sel] ?? this.months[0]; },
     get carro() {
-        return 'transform: translateX(calc(' + this.sel + ' * (100% + 6px)))';
+        return `--i:${this.sel};--col:${this.sel % 6};--lin:${Math.floor(this.sel / 6)}`;
     },
 }));
 
@@ -196,7 +209,7 @@ Alpine.data('cnpjLookup', (urlTemplate, initialValue = '') => ({
             const res = await fetch(url, { headers: { Accept: 'application/json' } });
             const data = await res.json();
             if (!res.ok) {
-                this.status = data.message || 'Não foi possível consultar o CNPJ.';
+                this.status = data.message || t('Não foi possível consultar o CNPJ.');
                 return;
             }
             const name = document.getElementById('name');
@@ -206,12 +219,12 @@ Alpine.data('cnpjLookup', (urlTemplate, initialValue = '') => ({
             const place = [data.municipio, data.uf].filter(Boolean).join('/');
             const parts = [
                 data.razao_social,
-                data.situacao ? `situação ${String(data.situacao).toLowerCase()}` : null,
+                data.situacao ? t('situação :status', { status: String(data.situacao).toLowerCase() }) : null,
                 place || null,
             ].filter(Boolean);
             this.status = parts.join(' — ');
         } catch {
-            this.status = 'Sem conexão. Preencha os dados manualmente.';
+            this.status = t('Sem conexão. Preencha os dados manualmente.');
         } finally {
             this.loading = false;
         }
@@ -219,6 +232,12 @@ Alpine.data('cnpjLookup', (urlTemplate, initialValue = '') => ({
 }));
 
 registerCalculators(Alpine);
+
+function closeMenus(target) {
+    document.querySelectorAll('details[data-menu][open]').forEach((menu) => {
+        if (!target || !menu.contains(target) || target.closest?.('a')) menu.removeAttribute('open');
+    });
+}
 
 function closeAllPopovers() {
     document.querySelectorAll('.info-btn').forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
@@ -242,18 +261,35 @@ document.addEventListener('click', (ev) => {
     if (!target || !target.closest || !target.closest('.info')) {
         closeAllPopovers();
     }
-    const mais = document.getElementById('menu-mais');
-    if (mais && target && !mais.contains(target)) {
-        mais.removeAttribute('open');
-    }
+    closeMenus(target);
 });
 
 document.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') {
         closeAllPopovers();
-        const mais = document.getElementById('menu-mais');
-        if (mais) mais.removeAttribute('open');
+        document.querySelectorAll('details[data-menu][open]').forEach((menu) => {
+            const hadFocus = menu.contains(document.activeElement);
+            menu.removeAttribute('open');
+            if (hadFocus) menu.querySelector('summary')?.focus();
+        });
     }
+});
+
+// Envio em andamento: marca o botão e evita o segundo clique. Downloads são links, não formulários.
+document.addEventListener('submit', (ev) => {
+    if (ev.defaultPrevented) return;
+    const form = ev.target;
+    if (form.dataset.enviando) {
+        ev.preventDefault();
+        return;
+    }
+    form.dataset.enviando = '1';
+    ev.submitter?.setAttribute('aria-busy', 'true');
+});
+
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-enviando]').forEach((form) => delete form.dataset.enviando);
+    document.querySelectorAll('[type="submit"][aria-busy]').forEach((btn) => btn.removeAttribute('aria-busy'));
 });
 
 Alpine.start();

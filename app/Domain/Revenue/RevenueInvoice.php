@@ -10,8 +10,8 @@ enum RevenueInvoice: string
     public function label(): string
     {
         return match ($this) {
-            self::ComNota => 'Com nota',
-            self::SemNota => 'Sem nota',
+            self::ComNota => __('Com nota'),
+            self::SemNota => __('Sem nota'),
         };
     }
 }

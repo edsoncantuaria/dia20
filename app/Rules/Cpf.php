@@ -10,7 +10,7 @@ class Cpf implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) && ! is_numeric($value)) {
-            $fail('O CPF informado é inválido.');
+            $fail(__('O CPF informado é inválido.'));
 
             return;
         }
@@ -18,13 +18,13 @@ class Cpf implements ValidationRule
         $digits = preg_replace('/\D/', '', (string) $value);
 
         if ($digits === null || strlen($digits) !== 11) {
-            $fail('O CPF informado é inválido.');
+            $fail(__('O CPF informado é inválido.'));
 
             return;
         }
 
         if (preg_match('/^(\d)\1{10}$/', $digits) === 1) {
-            $fail('O CPF informado é inválido.');
+            $fail(__('O CPF informado é inválido.'));
 
             return;
         }
@@ -36,7 +36,7 @@ class Cpf implements ValidationRule
             }
             $digit = ((10 * $sum) % 11) % 10;
             if ((int) $digits[$t] !== $digit) {
-                $fail('O CPF informado é inválido.');
+                $fail(__('O CPF informado é inválido.'));
 
                 return;
             }

@@ -49,6 +49,6 @@ class ReminderPreferenceController extends Controller
             $preferences->update($payload);
         }
 
-        return back()->with('status', 'Preferências de lembrete salvas.');
+        return back()->with('status', __('Preferências de lembrete salvas.'));
     }
 }

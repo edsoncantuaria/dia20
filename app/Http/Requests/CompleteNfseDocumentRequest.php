@@ -53,9 +53,9 @@ class CompleteNfseDocumentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'competence_on.required' => 'Informe a competência da nota.',
-            'amount_cents.required' => 'Informe o valor do serviço.',
-            'amount_cents.min' => 'O valor do serviço deve ser maior que zero.',
+            'competence_on.required' => __('Informe a competência da nota.'),
+            'amount_cents.required' => __('Informe o valor do serviço.'),
+            'amount_cents.min' => __('O valor do serviço deve ser maior que zero.'),
         ];
     }
 

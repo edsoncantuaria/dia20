@@ -35,13 +35,13 @@ class ExportController extends Controller
                 $obligation->kind->value,
                 $obligation->competence
             );
-            $summary = $obligation->kind->label().' (competência '.$obligation->competence.')';
-            $description = 'Vencimento nominal: '.$obligation->nominalDueDate->format('d/m/Y').'.';
+            $summary = $obligation->kind->label().' ('.__('competência :competence', ['competence' => $obligation->competence]).')';
+            $description = __('Vencimento nominal: :date.', ['date' => $obligation->nominalDueDate->format('d/m/Y')]);
             if ($obligation->fallsOnNonBusinessDay) {
-                $description .= ' Cai em dia sem expediente. Dia útil seguinte: '.$obligation->nextBusinessDay->format('d/m/Y').'.';
-                $description .= ' Recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.';
+                $description .= ' '.__('Cai em dia sem expediente. Dia útil seguinte: :date.', ['date' => $obligation->nextBusinessDay->format('d/m/Y')]);
+                $description .= ' '.__('Recomendação conservadora: pagar até o dia útil anterior e confirmar no PGMEI.');
             }
-            $description .= ' O Dia 20 não substitui o PGMEI nem um contador.';
+            $description .= ' '.__('O Dia 20 não substitui o PGMEI nem um contador.');
 
             $lines[] = 'BEGIN:VEVENT';
             $lines[] = 'UID:'.$this->escapeIcs($uid);
@@ -82,7 +82,7 @@ class ExportController extends Controller
             }
 
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Tipo', 'Competência', 'Vencimento nominal', 'Cai em dia sem expediente', 'Próximo dia útil', 'Pago', 'Data do pagamento', 'Valor (centavos)', 'Observação'], ';');
+            fputcsv($out, [__('Tipo'), __('Competência'), __('Vencimento nominal'), __('Cai em dia sem expediente'), __('Próximo dia útil'), __('Pago'), __('Data do pagamento'), __('Valor (centavos)'), __('Observação')], ';');
 
             foreach ($obligations as $obligation) {
                 $payment = $payments->get($obligation->kind->value.'|'.$obligation->competence);
@@ -90,9 +90,9 @@ class ExportController extends Controller
                     $obligation->kind->label(),
                     $obligation->competence,
                     $obligation->nominalDueDate->format('d/m/Y'),
-                    $obligation->fallsOnNonBusinessDay ? 'Sim' : 'Não',
+                    $obligation->fallsOnNonBusinessDay ? __('Sim') : __('Não'),
                     $obligation->nextBusinessDay->format('d/m/Y'),
-                    $payment instanceof Payment ? 'Sim' : 'Não',
+                    $payment instanceof Payment ? __('Sim') : __('Não'),
                     $payment instanceof Payment ? ($payment->paid_on?->format('d/m/Y') ?? '') : '',
                     $payment instanceof Payment ? ($payment->amount_cents ?? '') : '',
                     $payment instanceof Payment ? ($payment->note ?? '') : '',

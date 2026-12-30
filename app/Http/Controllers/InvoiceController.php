@@ -131,6 +131,6 @@ class InvoiceController extends Controller
 
         return redirect()
             ->route('invoices.index', ['business' => $business, 'ano' => $date->year, 'mes' => $date->month])
-            ->with('status', 'Nota registrada. Lembre-se de emitir a NFS-e oficial no portal do governo.');
+            ->with('status', __('Nota registrada. Lembre-se de emitir a NFS-e oficial no portal do governo.'));
     }
 }

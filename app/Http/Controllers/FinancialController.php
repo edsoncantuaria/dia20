@@ -123,7 +123,7 @@ class FinancialController extends Controller
 
         return redirect()
             ->route('financial.index', ['business' => $business, 'year' => $date->year, 'mes' => $date->month])
-            ->with('status', 'Despesa registrada.');
+            ->with('status', __('Despesa registrada.'));
     }
 
     public function storeRevenue(Request $request, Business $business): RedirectResponse
@@ -145,8 +145,8 @@ class FinancialController extends Controller
             'category' => ['nullable', 'string', 'max:40'],
             'description' => ['required', 'string', 'max:255'],
         ], [
-            'amount_cents.min' => 'O valor da receita deve ser maior que zero.',
-            'description.required' => 'Informe a descrição do lançamento.',
+            'amount_cents.min' => __('O valor da receita deve ser maior que zero.'),
+            'description.required' => __('Informe a descrição do lançamento.'),
         ]);
 
         $category = (string) ($validated['category'] ?? '');
@@ -170,7 +170,7 @@ class FinancialController extends Controller
 
         return redirect()
             ->route('financial.index', ['business' => $business, 'year' => $date->year, 'mes' => $date->month])
-            ->with('status', 'Receita registrada.');
+            ->with('status', __('Receita registrada.'));
     }
 
     public function destroyExpense(Business $business, Expense $expense): RedirectResponse
@@ -183,6 +183,6 @@ class FinancialController extends Controller
 
         return redirect()
             ->route('financial.index', ['business' => $business, 'year' => $date->year, 'mes' => $date->month])
-            ->with('status', 'Despesa removida.');
+            ->with('status', __('Despesa removida.'));
     }
 }

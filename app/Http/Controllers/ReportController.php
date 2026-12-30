@@ -66,7 +66,7 @@ class ReportController extends Controller
         $monthName = MeiReference::monthName($month);
         $lines = [
             '#'.$business->name.' — CNPJ '.$business->maskedCnpj(),
-            'Relatório mensal de receitas brutas — '.$monthName.' de '.$year,
+            __('Relatório mensal de receitas brutas — :month de :year', ['month' => $monthName, 'year' => $year]),
             '',
         ];
 
@@ -76,10 +76,10 @@ class ReportController extends Controller
         }
 
         $lines[] = '';
-        $lines[] = 'Total acumulado em '.$year.': '.MeiReference::formatBrl($yearTotal).' ('.$pct.'% do teto)';
-        $lines[] = 'Teto MEI em '.$year.': '.MeiReference::formatBrl($limit);
+        $lines[] = __('Total acumulado em :year: :value (:pct% do teto)', ['year' => $year, 'value' => MeiReference::formatBrl($yearTotal), 'pct' => $pct]);
+        $lines[] = __('Teto MEI em :year: :value', ['year' => $year, 'value' => MeiReference::formatBrl($limit)]);
 
-        $binary = $pdf->render('Relatório mensal — '.$monthName.' '.$year, $lines);
+        $binary = $pdf->render(__('Relatório mensal').' — '.$monthName.' '.$year, $lines);
         $filename = sprintf('relatorio-mensal-%04d-%02d.pdf', $year, $month);
 
         return response($binary, 200, [
@@ -108,21 +108,21 @@ class ReportController extends Controller
 
         $lines = [
             '#'.$business->name.' — CNPJ '.$business->maskedCnpj(),
-            'Receita bruta por atividade e documento fiscal — '.$year,
+            __('Receita bruta por atividade e documento fiscal').' — '.$year,
             '',
-            'Comércio/indústria com nota fiscal: '.MeiReference::formatBrl($comWith),
-            'Comércio/indústria sem nota fiscal: '.MeiReference::formatBrl($comWithout),
-            'Subtotal comércio/indústria: '.MeiReference::formatBrl($comWith + $comWithout),
+            __('Comércio/indústria com nota fiscal').': '.MeiReference::formatBrl($comWith),
+            __('Comércio/indústria sem nota fiscal').': '.MeiReference::formatBrl($comWithout),
+            __('Subtotal comércio/indústria').': '.MeiReference::formatBrl($comWith + $comWithout),
             '',
-            'Prestação de serviços com nota fiscal: '.MeiReference::formatBrl($srvWith),
-            'Prestação de serviços sem nota fiscal: '.MeiReference::formatBrl($srvWithout),
-            'Subtotal serviços: '.MeiReference::formatBrl($srvWith + $srvWithout),
+            __('Prestação de serviços com nota fiscal').': '.MeiReference::formatBrl($srvWith),
+            __('Prestação de serviços sem nota fiscal').': '.MeiReference::formatBrl($srvWithout),
+            __('Subtotal serviços').': '.MeiReference::formatBrl($srvWith + $srvWithout),
             '',
-            'Total geral em '.$year.': '.MeiReference::formatBrl($total),
-            'Teto MEI em '.$year.': '.MeiReference::formatBrl($limit),
+            __('Total geral em :year', ['year' => $year]).': '.MeiReference::formatBrl($total),
+            __('Teto MEI em :year: :value', ['year' => $year, 'value' => MeiReference::formatBrl($limit)]),
         ];
 
-        $binary = $pdf->render('Receita por categoria — '.$year, $lines);
+        $binary = $pdf->render(__('Receita por categoria').' — '.$year, $lines);
 
         return response($binary, 200, [
             'Content-Type' => 'application/pdf',
@@ -148,19 +148,19 @@ class ReportController extends Controller
 
         $lines = [
             '#'.$business->name.' — CNPJ '.$business->maskedCnpj(),
-            'Resumo para a DASN-SIMEI — ano-calendário '.$calendarYear,
+            __('Resumo para a DASN-SIMEI — ano-calendário :year', ['year' => $calendarYear]),
             '',
-            'Receita bruta de comércio/indústria: '.MeiReference::formatBrl($comTotal),
-            'Receita bruta de serviços: '.MeiReference::formatBrl($srvTotal),
-            'Receita bruta total em '.$calendarYear.': '.MeiReference::formatBrl($total),
-            'Teve empregado em '.$calendarYear.': '.($hasEmployee ? 'Sim' : 'Não'),
+            __('Receita bruta de comércio/indústria').': '.MeiReference::formatBrl($comTotal),
+            __('Receita bruta de serviços').': '.MeiReference::formatBrl($srvTotal),
+            __('Receita bruta total em :year', ['year' => $calendarYear]).': '.MeiReference::formatBrl($total),
+            __('Teve empregado em :year', ['year' => $calendarYear]).': '.($hasEmployee ? __('Sim') : __('Não')),
             '',
-            'Prazo oficial de entrega: 31 de maio de '.$year.'.',
-            'Quando 31 de maio cai no fim de semana, confirme no portal oficial ou com um contador.',
-            'Confira todos os valores antes de transmitir no portal da Receita Federal.',
+            __('Prazo oficial de entrega: 31 de maio de :year.', ['year' => $year]),
+            __('Quando 31 de maio cai no fim de semana, confirme no portal oficial ou com um contador.'),
+            __('Confira todos os valores antes de transmitir no portal da Receita Federal.'),
         ];
 
-        $binary = $pdf->render('Resumo para a DASN — '.$calendarYear, $lines);
+        $binary = $pdf->render(__('Resumo para a DASN').' — '.$calendarYear, $lines);
 
         return response($binary, 200, [
             'Content-Type' => 'application/pdf',

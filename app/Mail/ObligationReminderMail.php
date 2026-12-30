@@ -26,7 +26,7 @@ class ObligationReminderMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Lembrete de prazo do MEI - Dia 20',
+            subject: __('Lembrete de prazo do MEI - Dia 20'),
         );
     }
 

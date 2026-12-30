@@ -20,8 +20,8 @@ class NfseDocumentController extends Controller
         $request->validate([
             'xml' => ['required', 'file', 'max:2048'],
         ], [
-            'xml.required' => 'Selecione o arquivo XML da NFS-e.',
-            'xml.max' => 'O XML passa de 2 MB.',
+            'xml.required' => __('Selecione o arquivo XML da NFS-e.'),
+            'xml.max' => __('O XML passa de 2 MB.'),
         ]);
 
         $file = $request->file('xml');
@@ -29,7 +29,7 @@ class NfseDocumentController extends Controller
 
         if (! str_ends_with(mb_strtolower($file->getClientOriginalName()), '.xml')
             && ! str_contains(ltrim($xml), '<')) {
-            return back()->withErrors(['xml' => 'Envie o arquivo XML da NFS-e emitida.']);
+            return back()->withErrors(['xml' => __('Envie o arquivo XML da NFS-e emitida.')]);
         }
 
         ['document' => $document, 'duplicate' => $duplicate] = $organizer->organize(
@@ -39,9 +39,9 @@ class NfseDocumentController extends Controller
         );
 
         $message = match (true) {
-            $duplicate => 'Este XML já estava organizado.',
-            $document->isOrganizada() => 'NFS-e organizada e somada ao faturamento do mês.',
-            default => 'XML guardado em “revisar”: complete os dados para organizar.',
+            $duplicate => __('Este XML já estava organizado.'),
+            $document->isOrganizada() => __('NFS-e organizada e somada ao faturamento do mês.'),
+            default => __('XML guardado em “revisar”: complete os dados para organizar.'),
         };
 
         return redirect()
@@ -73,7 +73,7 @@ class NfseDocumentController extends Controller
 
         return redirect()
             ->route('invoices.documents.show', ['business' => $business, 'document' => $document])
-            ->with('status', 'Nota organizada e somada ao faturamento do mês.');
+            ->with('status', __('Nota organizada e somada ao faturamento do mês.'));
     }
 
     public function downloadXml(Business $business, NfseDocument $document): Response
@@ -104,7 +104,7 @@ class NfseDocumentController extends Controller
 
         return redirect()
             ->route('invoices.index', $business)
-            ->with('status', 'Registro da NFS-e removido.');
+            ->with('status', __('Registro da NFS-e removido.'));
     }
 
     private function ensureBelongs(Business $business, NfseDocument $document): void
