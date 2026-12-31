@@ -8,13 +8,13 @@
 
 A deadline sheet for Brazilian MEI owners. DAS-MEI is due on the 20th. DASN-SIMEI is due by May 31.
 
-Stone-and-brick interface (background `#F5F4F0`, brick red `#8C3A12` as the single action colour, Space Grotesk display, IBM Plex Mono dates, a monumental brick-red poster with a giant 20 and an interactive 12-month ruler on the landing) with no monthly calendar grid: the next DAS first, a clickable 12-month ruler, paid months folded, custom comboboxes, export in a menu, actionable toast, neutral copy with no first person, the 12-month list, payment tracking, overdue DAS installment simulator, revenue ceiling meter, cashflow, DASN, NFS-e log, documents, PDF reports, credit simulator, and IRPF simulation. It does not calculate official taxes, does not pay the DAS, and does not integrate with government systems.
+Stone-and-brick interface (background `#F6F3EE`, brick red `#8C3A12` as the single action colour, Young Serif display, IBM Plex Mono dates, a monumental brick-red poster with a giant 20 and an interactive 12-month ruler on the landing) with no monthly calendar grid: the next DAS first, a clickable 12-month ruler, paid months folded, custom comboboxes, export in a menu, actionable toast, neutral copy with no first person, the 12-month list, payment tracking, overdue DAS installment simulator, revenue ceiling meter, cashflow, DASN, NFS-e log, documents, PDF reports, credit simulator, and IRPF simulation. It does not calculate official taxes, does not pay the DAS, and does not integrate with government systems.
 
 **Language:** **English** · [Português (BR)](README.pt-BR.md)
 
 [Quickstart](#quickstart) · [What it is](#what-it-is) · [How to test](#how-to-test) · [License](#license)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-7E2231)
+![License: MIT](https://img.shields.io/badge/license-MIT-8C3A12)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-4F5B93)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20)
 
@@ -38,6 +38,8 @@ Overdue MEI debts declared via DASN (and not yet enrolled in Dívida Ativa da Un
 Full product details, validation table, screenshots and FAQ: **[README.pt-BR.md](README.pt-BR.md)**.
 
 ## Quickstart
+
+**Upgrading an existing installation:** run `php artisan migrate --force`. The migration `database/migrations/2026_12_30_000001_add_locale_to_users_table.php` adds `users.locale` and keeps existing accounts in Portuguese. Set `APP_LOCALE=en` and `APP_FALLBACK_LOCALE=en` for English as the default for new visitors.
 
 ```bash
 composer setup

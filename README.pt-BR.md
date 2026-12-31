@@ -14,7 +14,7 @@ Para o MEI que precisa de quatro respostas rápidas: o que vence agora, quanto f
 
 [Quickstart](#quickstart) · [O que é](#o-que-é) · [O que não é](#o-que-não-é) · [Como testar](#como-testar) · [Licença](#licença)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-7E2231)
+![License: MIT](https://img.shields.io/badge/license-MIT-8C3A12)
 ![PHP](https://img.shields.io/badge/PHP-8.3%2B-4F5B93)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20)
 ![Tests](https://img.shields.io/badge/PHPUnit-156_passando-1A1817)
@@ -32,7 +32,7 @@ Para o MEI que precisa de quatro respostas rápidas: o que vence agora, quanto f
 ## Links rápidos
 
 - [Identidade](#identidade)
-- [Recursos](#recursos)
+- [Identidade](#identidade)
 - [O que valida](#o-que-valida)
 - [Capturas](#capturas)
 - [Decisões](#decisões)
@@ -42,8 +42,8 @@ Para o MEI que precisa de quatro respostas rápidas: o que vence agora, quanto f
 
 ## Identidade
 
-- **Direção visual:** v3 "Só o dia 20" — pedra `#F5F4F0`, tijolo `#8C3A12` como única cor de ação, Space Grotesk + Inter + IBM Plex Mono, bloco-pôster tijolo com 20 gigante e régua interativa dos 12 meses na landing (com modo escuro coerente em `data-theme="dark"`). Detalhes em [`docs/identidade.md`](docs/identidade.md).
-- **Tipografia auto-hospedada:** Inter 13px na interface, títulos 16–18px/600 e números tabulares.
+- **Direção visual:** v3 "Só o dia 20" — pedra `#F6F3EE`, tijolo `#8C3A12` como única cor de ação, Young Serif + Nunito Sans + IBM Plex Mono, bloco-pôster tijolo com 20 gigante e régua interativa dos 12 meses na landing (com modo escuro coerente em `data-theme="dark"`). Detalhes em [`docs/identidade.md`](docs/identidade.md).
+- **Tipografia auto-hospedada:** Young Serif nos títulos, Nunito Sans na interface e IBM Plex Mono nas datas e números.
 - **Estados acessíveis:** selos sem verde, sempre palavra + forma (pago em tinta sólida, atrasado em tijolo sólido, vencendo em contorno tijolo, em aberto em contorno cinza).
 - **Design limpo:** sem grade de calendário mensal e sem blocos longos de texto inline; explicações vivem em popovers `ⓘ` (abre ao clicar, fecha fora ou com `Esc`; vira painel inferior no celular).
 - **Regra da DASN:** exibida sempre como **31 de maio**, com popover pedindo confirmação no portal oficial ou com um contador quando cair em fim de semana.
@@ -74,6 +74,8 @@ O Dia 20 é uma aplicação web em Laravel + Blade + Tailwind CSS 4 + Alpine.js 
 - Não substitui um contador.
 
 ## Quickstart
+
+**Atualização de uma instalação existente:** rode `php artisan migrate --force`. A migração `database/migrations/2026_12_30_000001_add_locale_to_users_table.php` adiciona `users.locale` e mantém as contas existentes em português. Defina `APP_LOCALE=en` e `APP_FALLBACK_LOCALE=en` para usar inglês como padrão para novos visitantes.
 
 ```bash
 composer setup
